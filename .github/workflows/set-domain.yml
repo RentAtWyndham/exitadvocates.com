@@ -16,9 +16,9 @@ jobs:
           curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages" | grep -E '"(cname|https_enforced|status|state|protocol_state)"' || true
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Set custom domain
+      - name: Set custom domain and enforce HTTPS
         run: |
-          code=$(curl -sS -o out.json -w '%{http_code}' -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages" -d '{"cname":"www.exitadvocates.com"}')
+          code=$(curl -sS -o out.json -w '%{http_code}' -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages" -d '{"cname":"www.exitadvocates.com","https_enforced":true}')
           echo "HTTP $code"; cat out.json || true
           test "$code" = "204"
         env:
