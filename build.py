@@ -79,6 +79,9 @@ page("index", "Exit Advocates - Help for timeshare owners who were misled",
 </div></section>
 
 <section><div class="wrap narrow">
+<h2>Helping others through self sacrifice</h2>
+<p>Exit Advocates is more than a service. It is a group of owners and helpers building a record of what really happens in timeshare sales rooms, told by the people who were there. One story is easy to dismiss as a misunderstanding. The same story, told by hundreds of owners who have never met, is a pattern.</p>
+<p>Owners who wish to can have their own story page, in their own words, to share with family, friends and anyone who will listen. Nothing is published until you have read it and agreed to it in writing.</p>
 <h2>Why your story matters beyond your own contract</h2>
 <p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
 </div></section>''')
@@ -121,6 +124,11 @@ page("about", "About - Exit Advocates",
 <section><div class="wrap narrow">
 <p>Exit Advocates was founded by John Ellis in Costa Mesa, California. John has spent more than a decade talking with timeshare owners, many of them retired, about what they were told in the sales room and what they found out afterward.</p>
 <p>The same accounts come up again and again: a promise made out loud that appears nowhere in the paperwork, a purchase pushed on someone in their eighties, an "upgrade" that solved nothing. Most of these owners were never foolish. They trusted someone who was paid to be trusted.</p>
+<h2>Helping others through self sacrifice</h2>
+<p>Helping people is not something added to this work. It is the reason the work exists. It means late-night phone calls taken anyway, and standing up for an owner when walking away would be easier and cheaper. We give first, and we measure success by what changes for owners.</p>
+<h2>A group, a team and a record of stories</h2>
+<p><strong>The group</strong> is owners and helpers who know they are not the only ones this happened to. <strong>The team</strong> is people who gather stories carefully and document them accurately. <strong>The record</strong> is a growing collection of first-hand accounts, each told by the person who lived it, shared only with their permission, and kept accurate to what they can document. We do not embellish a true story.</p>
+<p>If you would like to help, choose "I want to help" on <a href="/tell-your-story">the form</a> and tell us a little about yourself.</p>
 <h2>What we are working toward</h2>
 <p>Two things. First, to help individual owners who were misled say clearly, in writing and in their own words, what happened to them. Second, with each owner's permission, to bring those accounts to the regulators and lawmakers who can require honest sales practices, with particular care for older buyers.</p>
 <p>We want timeshare to be a reputable business that works for owners as well as developers.</p>
@@ -141,7 +149,7 @@ page("tell-your-story", "Tell us what happened - Exit Advocates",
 <fieldset><legend>About you</legend>
 <label for="name">Your name *</label><input id="name" name="name" autocomplete="name" required>
 <label for="relationship">Are you the owner?</label>
-<select id="relationship" name="relationship"><option>I am the owner</option><option>I am a family member helping the owner</option><option>Other</option></select>
+<select id="relationship" name="relationship"><option>I am the owner</option><option>I am a family member helping the owner</option><option>I want to help other owners</option><option>Other</option></select>
 <div class="row"><div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
 <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div></div>
 <p class="hint">Please give us a phone number or an email address, whichever you prefer.</p>
