@@ -1,0 +1,172 @@
+/**
+ * EA Mailer v1.0 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
+ * unsubscribe link, a suppression list, bounce handling and an automatic pause.
+ *
+ * SAFETY
+ *  - MODE on the Settings tab is DRYRUN until John changes it to LIVE. DRYRUN sends nothing.
+ *  - LIVE refuses to run unless this script runs under an @exitadvocates.com account, so no outreach
+ *    ever leaves from the rental business address or uses its daily email allowance.
+ *  - The daily cap ramps up (50, 100, 200, 400, 700, then DAILY_CAP) from the first live day.
+ *  - If more than 8% of a day's sends bounce, MODE is set to PAUSED and the owner is emailed.
+ *
+ * TABS (made by setup()):
+ *  List     email | first_name | spoke_with_john (Yes/No) | status | sent_at | note
+ *  Suppress email | reason | date            (unsubscribed, bounced, or do-not-contact)
+ *  Settings key | value
+ *  Log      time | event | detail
+ *
+ * RUN ORDER: setup() once -> fill Settings and List -> sendTest() -> John sets MODE = LIVE -> installTriggers().
+ * Web app (Deploy > Web app, execute as Me, access Anyone) serves the unsubscribe link.
+ */
+var RAMP = [50, 100, 200, 400, 700];
+var BOUNCE_PAUSE = 0.08;
+var DEFAULTS = [["MODE", "DRYRUN"], ["DAILY_CAP", 1000], ["FROM_NAME", "John Ellis"], ["SUBJECT", "After 15 years, I need your help"],
+  ["POSTAL_ADDRESS", ""], ["SITE", "https://www.exitadvocates.com"], ["WEBAPP_URL", ""]];
+
+var BODY = [
+  "Hello {{first}},", "",
+  "{{spoke}}I hope you are well.", "",
+  "I have been in this business for 15 years, and in that time I have talked with thousands of Wyndham owners. I have heard the same story far too many times. Now I am ready to do what I believe is my life's mission: to bring justice to the owners who have been systematically lied to and duped by Wyndham.", "",
+  "Too many people have lost their life savings, their retirements, their inheritances, and even worse. It has gone on for decades, and it is still going on. I want it to stop.", "",
+  "I cannot do this without you.", "",
+  "All I am asking is that you tell your story, in your own words: what you were told, what you signed because of it, and what happened afterward. One story is easy to dismiss. Thousands of them, side by side, are not.", "",
+  "Tell your story here: {{site}}/tell-your-story", "",
+  "If I was of help to you along the way, a few words about that would mean a great deal too: {{site}}/testimonial", "",
+  "You have no obligation of any kind. There is no cost, and nothing is published without your written permission.", "",
+  "Best,", "John Ellis", "Exit Advocates", "{{address}}", "",
+  "To stop receiving email from me, click here: {{unsub}}"
+].join("\n");
+
+// ---------- pure helpers (covered by backend/mailer_test.js) ----------
+function validEmail(e) { return /^[^\s@,;<>]+@[^\s@,;<>]+\.[A-Za-z]{2,}$/.test(String(e || "").trim()); }
+function normEmail(e) { return String(e || "").trim().toLowerCase(); }
+function firstName(n) { n = String(n || "").trim().split(/\s+/)[0] || ""; return /^[A-Za-z][A-Za-z'.-]{0,30}$/.test(n) ? n.charAt(0).toUpperCase() + n.slice(1) : "there"; }
+function capForDay(dayIndex, dailyCap) { var c = dayIndex < RAMP.length ? RAMP[dayIndex] : dailyCap; return Math.max(0, Math.min(c, dailyCap)); }
+function renderBody(row, settings, unsubUrl) {
+  var spoke = /^y/i.test(String(row.spoke || "")) ? "We spoke some time ago about your Wyndham timeshare. " : "";
+  return BODY.replace("{{first}}", firstName(row.first)).replace("{{spoke}}", spoke).replace(/\{\{site\}\}/g, settings.SITE)
+    .replace("{{address}}", settings.POSTAL_ADDRESS).replace("{{unsub}}", unsubUrl);
+}
+// Chooses which rows to send: empty status, valid, not suppressed, not a duplicate; at most `cap`.
+function pickRows(rows, suppressed, cap) {
+  var seen = {}, picked = [], skipped = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i], e = normEmail(r.email);
+    if (r.status) { if (e) seen[e] = true; continue; }
+    if (!e) continue;
+    if (!validEmail(e)) { skipped.push({ i: i, why: "Invalid address" }); continue; }
+    if (suppressed[e]) { skipped.push({ i: i, why: "Suppressed" }); continue; }
+    if (seen[e]) { skipped.push({ i: i, why: "Duplicate" }); continue; }
+    seen[e] = true;
+    if (picked.length < cap) picked.push(i);
+  }
+  return { picked: picked, skipped: skipped };
+}
+function bouncedAddresses(text) {
+  var out = {}, re = /(?:wasn't delivered to|couldn't be delivered to|Final-Recipient:\s*rfc822;|could not be delivered to|Address not found[\s\S]{0,80}?to)\s*<?([^\s<>;]+@[^\s<>;]+\.[A-Za-z]{2,})>?/gi, m;
+  while ((m = re.exec(String(text || "")))) out[normEmail(m[1].replace(/[.,]$/, ""))] = true;
+  return Object.keys(out);
+}
+
+// ---------- sheet plumbing ----------
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function tab_(name, header) { var s = ss_().getSheetByName(name) || ss_().insertSheet(name); if (s.getLastRow() === 0) { s.appendRow(header); s.setFrozenRows(1); } return s; }
+function log_(event, detail) { tab_("Log", ["time", "event", "detail"]).appendRow([new Date(), event, String(detail || "")]); }
+function settings_() { var v = tab_("Settings", ["key", "value"]).getDataRange().getValues(), o = {}; for (var i = 1; i < v.length; i++) o[String(v[i][0]).trim()] = v[i][1]; return o; }
+function setSetting_(k, val) { var s = tab_("Settings", ["key", "value"]), v = s.getDataRange().getValues(); for (var i = 1; i < v.length; i++) if (String(v[i][0]).trim() === k) { s.getRange(i + 1, 2).setValue(val); return; } s.appendRow([k, val]); }
+function suppressed_() { var v = tab_("Suppress", ["email", "reason", "date"]).getDataRange().getValues(), o = {}; for (var i = 1; i < v.length; i++) o[normEmail(v[i][0])] = true; return o; }
+function suppress_(email, reason) { email = normEmail(email); if (!email || suppressed_()[email]) return; tab_("Suppress", ["email", "reason", "date"]).appendRow([email, reason, new Date()]); }
+function secret_() { var p = PropertiesService.getScriptProperties(), s = p.getProperty("UNSUB_SECRET"); if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty("UNSUB_SECRET", s); } return s; }
+function token_(email) { var sig = Utilities.computeHmacSha256Signature(normEmail(email), secret_()); return Utilities.base64EncodeWebSafe(normEmail(email)) + "." + Utilities.base64EncodeWebSafe(sig).slice(0, 22); }
+function emailFromToken_(t) { try { var e = Utilities.newBlob(Utilities.base64DecodeWebSafe(String(t).split(".")[0])).getDataAsString(); return token_(e) === t ? e : null; } catch (err) { return null; } }
+function me_() { return Session.getEffectiveUser().getEmail(); }
+
+function setup() {
+  tab_("List", ["email", "first_name", "spoke_with_john", "status", "sent_at", "note"]);
+  tab_("Suppress", ["email", "reason", "date"]); tab_("Log", ["time", "event", "detail"]);
+  var have = settings_(); DEFAULTS.forEach(function (d) { if (!(d[0] in have)) setSetting_(d[0], d[1]); });
+  secret_(); log_("setup", "tabs and settings ready, running as " + me_());
+}
+
+function checkReady_(s) {
+  if (!s.POSTAL_ADDRESS) return "Settings: POSTAL_ADDRESS is empty";
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(String(s.WEBAPP_URL))) return "Settings: WEBAPP_URL must be this script's web app URL ending in /exec";
+  return "";
+}
+
+// Sends ONE email to the account that runs the script, in any mode. Use it to read the real thing.
+function sendTest() {
+  var s = settings_(), why = checkReady_(s); if (why) throw new Error(why);
+  var body = renderBody({ first: "John", spoke: "Yes" }, s, s.WEBAPP_URL + "?u=" + token_(me_()));
+  GmailApp.sendEmail(me_(), "[TEST] " + s.SUBJECT, body, { name: s.FROM_NAME });
+  log_("test", "sent to " + me_());
+}
+
+function sendBatch() {
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return;
+  try {
+    var s = settings_(), mode = String(s.MODE || "DRYRUN").toUpperCase();
+    if (mode === "PAUSED") { log_("skip", "MODE is PAUSED"); return; }
+    var why = checkReady_(s); if (why) { log_("stop", why); return; }
+    if (mode === "LIVE" && !/@exitadvocates\.com$/i.test(me_())) { log_("stop", "LIVE refused: script runs as " + me_() + ", not an exitadvocates.com account"); return; }
+    scanBounces();
+    var props = PropertiesService.getScriptProperties(), tz = "America/Los_Angeles";
+    var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+    var days = JSON.parse(props.getProperty("LIVE_DAYS") || "[]");
+    var dayIndex = days.indexOf(today) >= 0 ? days.indexOf(today) : days.length;
+    var sentToday = Number(props.getProperty("SENT_" + today) || 0);
+    var cap = Math.min(capForDay(dayIndex, Number(s.DAILY_CAP) || 0) - sentToday, 60, Math.max(0, MailApp.getRemainingDailyQuota() - 20));
+    var sh = tab_("List", []), v = sh.getDataRange().getValues(), rows = [];
+    for (var i = 1; i < v.length; i++) rows.push({ email: v[i][0], first: v[i][1], spoke: v[i][2], status: v[i][3] });
+    var pick = pickRows(rows, suppressed_(), Math.max(0, cap));
+    pick.skipped.forEach(function (k) { sh.getRange(k.i + 2, 4, 1, 3).setValues([["Skipped", new Date(), k.why]]); });
+    if (cap <= 0 || !pick.picked.length) { log_("idle", "cap left " + cap + ", rows waiting " + pick.picked.length); return; }
+    var n = 0;
+    pick.picked.forEach(function (idx) {
+      var r = rows[idx], to = normEmail(r.email), body = renderBody(r, s, s.WEBAPP_URL + "?u=" + token_(to));
+      if (mode === "LIVE") { GmailApp.sendEmail(to, s.SUBJECT, body, { name: s.FROM_NAME }); sh.getRange(idx + 2, 4, 1, 2).setValues([["Sent", new Date()]]); n++; }
+      else sh.getRange(idx + 2, 6).setValue("DRYRUN would send " + today);
+    });
+    if (mode === "LIVE") {
+      if (days.indexOf(today) < 0) { days.push(today); props.setProperty("LIVE_DAYS", JSON.stringify(days)); }
+      props.setProperty("SENT_" + today, String(sentToday + n));
+    }
+    log_(mode === "LIVE" ? "sent" : "dryrun", (mode === "LIVE" ? n : pick.picked.length) + " rows, day " + (dayIndex + 1) + ", cap today " + capForDay(dayIndex, Number(s.DAILY_CAP) || 0));
+  } finally { lock.releaseLock(); }
+}
+
+// Reads bounce notices, marks those rows Bounced, suppresses the address, and pauses if too many bounce.
+function scanBounces() {
+  var threads = GmailApp.search("from:(mailer-daemon OR postmaster) newer_than:3d -label:ea-bounce-read", 0, 100);
+  if (!threads.length) return;
+  var label = GmailApp.getUserLabelByName("ea-bounce-read") || GmailApp.createLabel("ea-bounce-read"), bad = {};
+  threads.forEach(function (t) { t.getMessages().forEach(function (m) { bouncedAddresses(m.getPlainBody()).forEach(function (e) { bad[e] = true; }); }); t.addLabel(label); });
+  var sh = tab_("List", []), v = sh.getDataRange().getValues(), hit = 0, recentSent = 0, cutoff = Date.now() - 3 * 864e5;
+  for (var i = 1; i < v.length; i++) {
+    var e = normEmail(v[i][0]), sentAt = v[i][4] instanceof Date ? v[i][4].getTime() : 0;
+    if (sentAt > cutoff) recentSent++;
+    if (bad[e] && v[i][3] === "Sent") { sh.getRange(i + 1, 4, 1, 3).setValues([["Bounced", v[i][4], "bounce notice"]]); suppress_(e, "bounced"); hit++; }
+  }
+  if (hit) log_("bounces", hit + " of about " + recentSent + " recent sends");
+  if (recentSent >= 40 && hit / recentSent > BOUNCE_PAUSE) {
+    setSetting_("MODE", "PAUSED"); log_("PAUSED", "bounce rate " + Math.round(100 * hit / recentSent) + "%");
+    MailApp.sendEmail(me_(), "EA Mailer PAUSED - too many bounces", hit + " of about " + recentSent + " recent sends bounced. Sending is paused. Clean the list, then set MODE back to LIVE on the Settings tab.");
+  }
+}
+
+// Hourly sends during the day, so 1,000 a day goes out in small groups rather than one burst.
+function installTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "sendBatch") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("sendBatch").timeBased().everyMinutes(30).create();
+  log_("triggers", "sendBatch every 30 minutes (up to 60 per run)");
+}
+function removeTriggers() { ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); }); log_("triggers", "all removed"); }
+
+// Unsubscribe link.
+function doGet(e) {
+  var email = emailFromToken_(e && e.parameter && e.parameter.u), msg;
+  if (email) { suppress_(email, "unsubscribed"); log_("unsubscribe", "one address"); msg = "You have been removed. You will not receive any more email from Exit Advocates."; }
+  else msg = "That link is not valid. Reply to the email with the word STOP and you will be removed.";
+  return HtmlService.createHtmlOutput('<div style="font:18px/1.6 Georgia,serif;max-width:560px;margin:60px auto;padding:0 20px;color:#17233a"><h2 style="font-family:system-ui,sans-serif">Exit Advocates</h2><p>' + msg + "</p></div>").setTitle("Exit Advocates");
+}
