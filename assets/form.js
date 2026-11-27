@@ -1,6 +1,6 @@
 // Exit Advocates intake form. Posts JSON to the Apps Script web app in backend/Code.gs.
 // Set ENDPOINT to the web app URL (ends in /exec). While it is empty the form refuses to send, so nothing is lost silently.
-var ENDPOINT = "";
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbz3bysZwwWf1mXgRoU6RoRP-ZSTjcoIG1U9OhZleE7_9jpIpBsY2ZmD8tle9hyUGx0a/exec";
 (function () {
   var form = document.getElementById("intake"), msg = document.getElementById("form-msg");
   if (!form) return;
