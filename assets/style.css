@@ -48,3 +48,4 @@ a.card.story{text-decoration:none;color:inherit;display:block}a.card.story:hover
 .hero-img{width:100%;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(23,35,58,.18)}
 .float-img{float:right;width:246px;max-width:45%;height:auto;margin:6px 0 14px 24px;border-radius:10px;box-shadow:0 6px 18px rgba(23,35,58,.18)}
 @media(max-width:860px){.hero-grid{grid-template-columns:1fr;gap:24px}.float-img{float:none;display:block;max-width:100%;margin:0 0 18px}}
+.float-img.wide{width:300px}.clear{clear:both}ol.steps{clear:none}
