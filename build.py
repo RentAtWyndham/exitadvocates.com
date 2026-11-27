@@ -44,12 +44,12 @@ def page(slug, title, desc, body, cta=True, noindex=False):
 # ---------------------------------------------------------------- Home
 page("index", "Exit Advocates - Help for timeshare owners who were misled",
  "If you were told something untrue to get you to buy a timeshare, we help you put what happened into a clear written complaint in your own words.",
-'''<section class="hero"><div class="wrap">
+'''<section class="hero"><div class="wrap hero-grid"><div>
 <h1>Were you told something that was not true when you bought your timeshare?</h1>
 <p class="lead">You are not alone, and you are not foolish. We help owners who were misled put what happened into a clear, factual complaint, in their own words, addressed to the people at the top of the company.</p>
 <p><a class="btn" href="/tell-your-story">Tell us what happened</a> <a class="btn ghost" href="/how-it-works">How it works</a></p>
 <p class="note">No charge to tell us your story. No pressure. No promises we cannot keep.</p>
-</div></section>
+</div><img class="hero-img" src="/assets/img/couple-swing.jpg" width="1000" height="678" alt="An older couple smiling at each other beside a garden swing"></div></section>
 
 <section><div class="wrap">
 <h2>Who we help</h2>
@@ -126,6 +126,7 @@ page("about", "About - Exit Advocates",
 '''<section class="hero slim"><div class="wrap"><h1>About Exit Advocates</h1>
 <p class="lead">We believe timeshare can be an honest product. Too often it is not sold honestly.</p></div></section>
 <section><div class="wrap narrow">
+<img class="float-img" src="/assets/img/exit-sign-beach.jpg" width="246" height="185" alt="Hands holding a lit exit sign on a beach at sunset">
 <p>Exit Advocates was founded by John Ellis in Costa Mesa, California. John has spent more than a decade talking with timeshare owners, many of them retired, about what they were told in the sales room and what they found out afterward.</p>
 <p>Many of those owners bought from Wyndham. John has personally heard hundreds of their accounts of high-pressure and misleading sales presentations, including salespeople who prayed over a Bible with a buyer to get a sale closed.</p>
 <p>The same accounts come up again and again: a promise made out loud that appears nowhere in the paperwork, a purchase pushed on someone in their eighties, an "upgrade" that solved nothing. Most of these owners were never foolish. They trusted someone who was paid to be trusted.</p>
