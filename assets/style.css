@@ -42,3 +42,5 @@ label.check input{width:24px;height:24px;flex:none;margin-top:3px}
 .legal h2{font-size:1.15rem}
 @media(max-width:640px){.row{grid-template-columns:1fr}.hero{padding:40px 0 28px}section{padding:32px 0}}
 nav a.btn{color:#fff}
+a.card.story{text-decoration:none;color:inherit;display:block}a.card.story:hover{border-color:var(--navy)}
+.story-body p{font-size:1.08rem}.card blockquote{margin:0;font-style:italic}.card cite{display:block;margin-top:.8em;font-style:normal;font-weight:700;font-family:system-ui,sans-serif;font-size:.92rem;color:var(--ink)}

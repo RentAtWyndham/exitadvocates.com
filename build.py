@@ -9,16 +9,13 @@ EFFECTIVE = "November 27, 2026"
 CONTACT_EMAIL = ""   # set when the mailbox is confirmed, e.g. "help@exitadvocates.com"
 PHONE = ""           # set when John picks the public number
 
-NAV = [("/", "Home"), ("/how-it-works", "How it works"), ("/about", "About"), ("/tell-your-story", "Tell us what happened")]
+NAV = [("/", "Home"), ("/how-it-works", "How it works"), ("/stories", "Stories"), ("/about", "About"), ("/tell-your-story", "Tell us what happened")]
 
 def contact_line():
-    bits = []
-    if PHONE: bits.append(f'call <a href="tel:{PHONE}">{PHONE}</a>')
-    if CONTACT_EMAIL: bits.append(f'email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>')
-    bits.append('use the <a href="/tell-your-story">form on this site</a>')
-    return ", or ".join(bits)
+    # assets/site.js adds the email and phone here once they are set in that file.
+    return '<span data-contact>use the <a href="/tell-your-story">form on this site</a></span>'
 
-def page(slug, title, desc, body, cta=True):
+def page(slug, title, desc, body, cta=True, noindex=False):
     nav = "".join(f'<a href="{h}"{" class=\"btn small\"" if h=="/tell-your-story" else ""}>{t}</a>' for h, t in NAV)
     canon = SITE + ("/" if slug == "index" else "/" + slug)
     band = '''<section class="band"><div class="wrap"><h2>Tell us what happened</h2>
@@ -28,7 +25,7 @@ def page(slug, title, desc, body, cta=True):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}"><link rel="stylesheet" href="/assets/style.css">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">{"<meta name=robots content=noindex>" if noindex else ""}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,11 +34,12 @@ def page(slug, title, desc, body, cta=True):
 {band}
 <footer><div class="wrap">
 <p class="disc"><strong>Exit Advocates is not a law firm and does not give legal advice.</strong> We do not promise or guarantee that any timeshare contract will be cancelled, that any money will be refunded, or any other result. We are independent and are not affiliated with any timeshare company. You remain responsible for your contract and your payments unless the company you owe releases you in writing.</p>
-<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
+<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
 <p class="small">© {datetime.date.today().year} Exit Advocates, Costa Mesa, California.</p>
 </div></footer>
+<script src="/assets/site.js" defer></script>
 </body></html>'''
-    (ROOT / f"{slug}.html").write_text(html)
+    out = ROOT / f"{slug}.html"; out.parent.mkdir(exist_ok=True); out.write_text(html)
 
 # ---------------------------------------------------------------- Home
 page("index", "Exit Advocates - Help for timeshare owners who were misled",
@@ -78,10 +76,16 @@ page("index", "Exit Advocates - Help for timeshare owners who were misled",
 </ul>
 </div></section>
 
+<section id="testimonials" hidden><div class="wrap">
+<h2>In owners' words</h2>
+<div class="cards" id="testimonial-list"></div>
+<p class="note">These are individual owners' own accounts, shared with their permission. Every situation is different, and they are not a promise of any result.</p>
+</div></section>
+
 <section><div class="wrap narrow">
 <h2>Helping others through self sacrifice</h2>
 <p>Exit Advocates is more than a service. It is a group of owners and helpers building a record of what really happens in timeshare sales rooms, told by the people who were there. One story is easy to dismiss as a misunderstanding. The same story, told by hundreds of owners who have never met, is a pattern.</p>
-<p>Owners who wish to can have their own story page, in their own words, to share with family, friends and anyone who will listen. Nothing is published until you have read it and agreed to it in writing.</p>
+<p>Owners who wish to can have their own story page, in their own words, to share with family, friends and anyone who will listen. Nothing is published until you have read it and agreed to it in writing. <a href="/stories">Read the stories</a>.</p>
 <h2>Why your story matters beyond your own contract</h2>
 <p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
 </div></section>''')
@@ -123,6 +127,7 @@ page("about", "About - Exit Advocates",
 <p class="lead">We believe timeshare can be an honest product. Too often it is not sold honestly.</p></div></section>
 <section><div class="wrap narrow">
 <p>Exit Advocates was founded by John Ellis in Costa Mesa, California. John has spent more than a decade talking with timeshare owners, many of them retired, about what they were told in the sales room and what they found out afterward.</p>
+<p>Many of those owners bought from Wyndham. John has personally heard hundreds of their accounts of high-pressure and misleading sales presentations, including salespeople who prayed over a Bible with a buyer to get a sale closed.</p>
 <p>The same accounts come up again and again: a promise made out loud that appears nowhere in the paperwork, a purchase pushed on someone in their eighties, an "upgrade" that solved nothing. Most of these owners were never foolish. They trusted someone who was paid to be trusted.</p>
 <h2>Helping others through self sacrifice</h2>
 <p>Helping people is not something added to this work. It is the reason the work exists. It means late-night phone calls taken anyway, and standing up for an owner when walking away would be easier and cheaper. We give first, and we measure success by what changes for owners.</p>
@@ -285,10 +290,45 @@ f'''<section class="hero slim"><div class="wrap"><h1>Terms and Conditions</h1><p
 <p>Exit Advocates, Costa Mesa, California. To reach us, {contact_line()}.</p>
 </div></section>''', cta=False)
 
+
+# ---------------------------------------------------------------- Stories
+STORY_NOTE = '<p class="note">This is one person\'s account. Every situation is different, and nothing here is a promise of any result. Exit Advocates is not a law firm.</p>'
+page("stories", "Owner stories - Exit Advocates",
+ "First-hand accounts of timeshare sales, told by the people who lived them and shared with their permission.",
+'''<section class="hero slim"><div class="wrap"><h1>Stories</h1>
+<p class="lead">One story is easy to dismiss. The same story, told by owners who have never met, is a pattern. Each account here is told by the person who lived it, or by someone who was there, and is kept accurate to what can be documented.</p></div></section>
+<section><div class="wrap"><div class="cards" id="story-list">
+<a class="card story" href="/stories/marjorie-zibell"><h3>Marjorie Zibell, Seymour, Wisconsin</h3><p>The founding story. Why Exit Advocates exists, told by founder John Ellis.</p></a>
+</div>
+<p class="note">Would you like your own story page? <a href="/tell-your-story">Tell us what happened</a>. Nothing is published until you have read it and agreed in writing.</p>
+</div></section>''')
+
+page("stories/marjorie-zibell", "Marjorie Zibell - the founding story - Exit Advocates",
+ "The story of Marjorie Zibell of Seymour, Wisconsin, and the phone call that explains why Exit Advocates exists.",
+'''<section class="hero slim"><div class="wrap narrow"><p class="note"><a href="/stories">Stories</a> / The founding story</p><h1>Marjorie Zibell</h1>
+<p class="lead">Seymour, Wisconsin. Told by John Ellis, founder of Exit Advocates.</p></div></section>
+<section><div class="wrap narrow story-body">
+<p>Marjorie Zibell of Seymour, Wisconsin, was a Platinum owner with Wyndham. She has since passed away. What remains in the records is a name and an ownership level. Her story is the reason a record of stories has to exist, because systems keep the data and nobody keeps the story.</p>
+<p>Marjorie had dementia, and she could not protect herself. She was sold to again and again. I have seen this pattern up close: older owners losing their savings to sales that keep coming back for more.</p>
+<p>When I saw what was happening to Marjorie, I did the one thing that might help. I called her son, because I needed to reach somebody who could look out for her. I made that call because it was the right thing to do.</p>
+<p>Her son did not know me. When I told him what was going on, he hung up.</p>
+<p>A few months later, after Marjorie had died, her son called me back to thank me. By then he had learned how much of her savings had gone to timeshare purchases from Wyndham, and to others who came after her, and that she had almost lost everything.</p>
+<p>Marjorie cannot tell her story now. Exit Advocates exists so the next Marjorie can tell hers while it can still change the outcome, and so no family has to learn the truth only after it is too late.</p>
+<p><em>John Ellis</em></p>
+''' + STORY_NOTE + '''</div></section>''')
+
+page("stories/_template", "STORY TEMPLATE - not published", "Template.",
+'''<section class="hero slim"><div class="wrap narrow"><p class="note"><a href="/stories">Stories</a> / Owner story</p><h1>FIRST NAME AND LAST INITIAL</h1>
+<p class="lead">CITY, STATE. Bought in YEAR.</p></div></section>
+<section><div class="wrap narrow story-body">
+<p>THE OWNER'S STORY, IN THE OWNER'S OWN WORDS, EXACTLY AS THE OWNER APPROVED IT. One paragraph per p tag.</p>
+<p class="note">Published with the owner's written permission on DATE. Reference CASE-ID.</p>
+''' + STORY_NOTE + '''</div></section>''', noindex=True)
+
 page("404", "Page not found - Exit Advocates", "Page not found.",
  '<section class="hero slim"><div class="wrap"><h1>That page is not here</h1><p class="lead"><a href="/">Go to the home page</a></p></div></section>')
 
-pages = ["", "how-it-works", "about", "tell-your-story", "terms", "privacy"]
+pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "about", "tell-your-story", "terms", "privacy"]
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   + "".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages) + "</urlset>\n")
