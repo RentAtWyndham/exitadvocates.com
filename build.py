@@ -34,7 +34,7 @@ def page(slug, title, desc, body, cta=True, noindex=False):
 {band}
 <footer><div class="wrap">
 <p class="disc"><strong>Exit Advocates is not a law firm and does not give legal advice.</strong> We do not promise or guarantee that any timeshare contract will be cancelled, that any money will be refunded, or any other result. We are independent and are not affiliated with any timeshare company. You remain responsible for your contract and your payments unless the company you owe releases you in writing.</p>
-<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
+<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/public-record">The public record</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
 <p class="small">© {datetime.date.today().year} Exit Advocates, Costa Mesa, California.</p>
 </div></footer>
 <script src="/assets/site.js" defer></script>
@@ -89,6 +89,7 @@ page("index", "Exit Advocates - Help for timeshare owners who were misled",
 <p>Owners who wish to can have their own story page, in their own words, to share with family, friends and anyone who will listen. Nothing is published until you have read it and agreed to it in writing. <a href="/stories">Read the stories</a>.</p>
 <h2>Why your story matters beyond your own contract</h2>
 <p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
+<p><a class="btn ghost" href="/public-record">See the public record</a></p>
 </div></section>''')
 
 # ---------------------------------------------------------------- How it works
@@ -305,6 +306,7 @@ page("stories", "Owner stories - Exit Advocates",
 <a class="card story" href="/stories/marjorie-zibell"><h3>Marjorie Zibell, Seymour, Wisconsin</h3><p>The founding story. Why Exit Advocates exists, told by founder John Ellis.</p></a>
 </div>
 <p class="note">Would you like your own story page? <a href="/tell-your-story">Tell us what happened</a>. Nothing is published until you have read it and agreed in writing.</p>
+<p class="note">Looking for court verdicts and attorney general actions? See <a href="/public-record">the public record</a>.</p>
 </div></section>''')
 
 page("stories/marjorie-zibell", "Marjorie Zibell - the founding story - Exit Advocates",
@@ -329,10 +331,62 @@ page("stories/_template", "STORY TEMPLATE - not published", "Template.",
 <p class="note">Published with the owner's written permission on DATE. Reference CASE-ID.</p>
 ''' + STORY_NOTE + '''</div></section>''', noindex=True)
 
+
+# ---------------------------------------------------------------- Public record
+def rec(title, meta, body, url, src):
+    return f'<article class="card rec"><h3>{title}</h3><p class="note">{meta}</p>{body}<p class="src">Source: <a href="{url}" rel="noopener">{src}</a></p></article>'
+RECORDS = "".join([
+ rec("A San Francisco jury awards $20 million to a Wyndham salesperson who reported sales to the elderly",
+     "Jury verdict. Reported by ABC7 San Francisco (KGO-TV), December 1, 2016.",
+     '''<p>ABC7 reported that a San Francisco jury ordered Wyndham to pay former salesperson Patricia Williams $20 million in damages in a wrongful termination lawsuit against Wyndham Vacation Ownership. According to the report, she said she was fired after exposing fraudulent sales of timeshares to elderly customers at the company's San Francisco sales office.</p>
+<p><strong>The company's response:</strong> ABC7 reported that Wyndham said it disagreed with the verdict and was considering an appeal, and that the allegations "were isolated to a single sales office years ago involving a small group of individuals who are no longer employed by the company." We have not confirmed what happened in the case after the verdict.</p>''',
+     "https://abc7news.com/post/jury-orders-wyndham-to-pay-$20-million-to-whistleblower/1633669/", "ABC7 San Francisco"),
+ rec("Wisconsin: Wyndham settles consumer complaints with refunds to 29 buyers",
+     "Settlement with a state agency. Reported by FOX6 Milwaukee.",
+     '''<p>FOX6 reported that the Wisconsin Department of Agriculture, Trade and Consumer Protection and Wyndham Vacation Ownership reached a settlement over complaints about timeshare sales in Wisconsin from 2008 through 2013. Wyndham agreed to provide $665,404.88 in cash refunds and debt relief to 29 consumers, whose contracts were rescinded, and to pay a $99,520 civil forfeiture and $62,702.20 in fees and costs.</p>
+<p><strong>The company's position:</strong> according to the report, by entering the agreement Wyndham did not admit that it violated any Wisconsin law or regulation.</p>''',
+     "https://www.fox6now.com/news/dozens-of-consumers-getting-money-back-from-complaints-tied-to-timeshare-sales", "FOX6 Milwaukee"),
+ rec("New York: the attorney general reviews timeshare contracts; Hilton and Wyndham agree to changes",
+     "Agreements with a state attorney general. Reported by the ABA Journal, October 17, 2014.",
+     '''<p>The ABA Journal reported that Hilton Resorts agreed to change a clause in its New York timeshare contracts that, in the attorney general's words, "disclaimed responsibility for specific representations made by salespeople." It also reported that Wyndham Vacation Resorts agreed to temporarily stop offering reservation certificates for a Manhattan hotel, which the attorney general's office said had led some buyers to believe they were purchasing an interest in that property.</p>
+<p><strong>The companies' responses:</strong> Hilton said its agreement was not prompted by any complaint or investigation. Wyndham said it applauded the attorney general's commitment to clarity for buyers.</p>''',
+     "https://www.abajournal.com/news/article/new_york_attorney_general_reviews_timeshare_practices_hilton_wyndham_agree", "ABA Journal"),
+ rec("California: Trendwest Resorts settles a consumer protection lawsuit",
+     "Court-approved settlement. California Attorney General press release, October 29, 2003.",
+     '''<p>The California Attorney General announced the settlement of a consumer protection lawsuit against Trendwest Resorts, then described as the world's third largest timeshare operator. The settlement required restitution to consumers, $795,000 in civil penalties and changes to business practices. The Attorney General said: "Trendwest misled consumers through deceptive sales practices and non-disclosure, and illegally denied consumers the ability to cancel their contracts."</p>''',
+     "https://oag.ca.gov/news/press-releases/attorney-general-lockyer-settles-lawsuit-against-one-worlds-largest-timeshare", "California Department of Justice"),
+ rec("California: Welk Resorts agrees to up to $3,550,000 in restitution",
+     "Settlement resolving allegations. California Attorney General press release, June 3, 2020.",
+     '''<p>The California Attorney General and the San Diego County District Attorney announced a settlement with Welk Resorts over its alleged misconduct in offering and selling timeshare interests. The settlement resolved allegations that Welk's sales practices violated California's timeshare, unfair competition and false advertising laws, and required up to $3,550,000 in consumer restitution and a compliance program.</p>''',
+     "https://oag.ca.gov/news/press-releases/attorney-general-becerra-and-san-diego-district-attorney-stephan-secure-3550000", "California Department of Justice"),
+ rec("Tennessee: Festiva agrees to a $3 million settlement",
+     "Settlement of alleged violations. Tennessee Attorney General press release, February 24, 2016.",
+     '''<p>The Tennessee Attorney General announced a $3 million settlement with Festiva, a network of vacation and timeshare companies, for alleged violations of federal telemarketing rules and the Tennessee Consumer Protection Act. Festiva agreed to $1,250,000 in cash restitution, up to $1,000,000 in loan forgiveness and a $750,000 payment to the state, and to guidelines for its telemarketing and face-to-face sales.</p>''',
+     "https://www.tn.gov/attorneygeneral/news/2016/2/24/pr16-04.html", "Tennessee Attorney General"),
+])
+EXIT_REC = rec("Washington: an exit company pays $2.61 million over its \"100 percent money-back guarantee\"",
+     "Consent decree. Washington Attorney General press release, September 28, 2021.",
+     '''<p>The Washington Attorney General announced that timeshare exit company Reed Hein &amp; Associates must stop its deceptive practices and pay $2.61 million. The office said the company "deceptively advertised a 100 percent money-back guarantee," and that more than 2,800 Washington residents paid upfront fees ranging from just under $3,000 to tens of thousands of dollars, many of them still waiting for an exit years later.</p>
+<p>This is why Exit Advocates makes no guarantee and promises no result. Be careful with anyone who does.</p>''',
+     "https://www.atg.wa.gov/news/news-releases/ag-ferguson-reed-hein-pay-261-million-resolve-timeshare-exit-scheme-lawsuit", "Washington State Attorney General")
+page("public-record", "The public record - Exit Advocates",
+ "Court verdicts, attorney general settlements and news reports about timeshare sales practices, each linked to its original source.",
+'''<section class="hero slim"><div class="wrap"><h1>The public record</h1>
+<p class="lead">You do not have to take our word for it. These are court outcomes, state attorney general actions and news reports about how timeshares have been sold, each linked to its original source.</p></div></section>
+<section><div class="wrap narrow">
+<p class="note">How to read this page: each entry is our short summary of a public record or news report, and the link goes to the original. A settlement is not a finding of wrongdoing unless the record says so, and we include the company's response where the source reports one. These entries are not Exit Advocates cases. If any entry is inaccurate or out of date, tell us through <a href="/tell-your-story">the form</a> and we will correct it.</p>
+<h2>Sales practices</h2>
+<div class="recs">''' + RECORDS + '''</div>
+<h2>A warning about exit companies</h2>
+<div class="recs">''' + EXIT_REC + '''</div>
+<h2>Did something like this happen to you?</h2>
+<p>A public record shows that it has happened. Your own account, in your own words, shows that it is still happening. <a href="/tell-your-story">Tell us what happened</a>.</p>
+</div></section>''')
+
 page("404", "Page not found - Exit Advocates", "Page not found.",
  '<section class="hero slim"><div class="wrap"><h1>That page is not here</h1><p class="lead"><a href="/">Go to the home page</a></p></div></section>')
 
-pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "about", "tell-your-story", "terms", "privacy"]
+pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "public-record", "about", "tell-your-story", "terms", "privacy"]
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   + "".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages) + "</urlset>\n")
