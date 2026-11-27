@@ -26,7 +26,7 @@ def page(slug, title, desc, body, cta=True, noindex=False, ld=None):
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}"><link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">{"<meta name=robots content=noindex>" if noindex else ""}
-{("<script type=application/ld+json>"+json.dumps(ld)+"</script>") if ld else ""}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
+{("<script type=application/ld+json>"+json.dumps(ld)+"</script>") if ld else ""}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:image" content="{SITE}/assets/img/social-card.png"><meta property="og:site_name" content="Exit Advocates"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{canon}">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap head"><a class="brand" href="/">Exit <span>Advocates</span></a><nav aria-label="Main">{nav}</nav></div></header>
@@ -484,6 +484,13 @@ page("timeshare-sales-whistleblowers", "For current and former timeshare sales e
 
 page("404", "Page not found - Exit Advocates", "Page not found.",
  '<section class="hero slim"><div class="wrap"><h1>That page is not here</h1><p class="lead"><a href="/">Go to the home page</a></p></div></section>')
+
+
+# ---------------------------------------------------------------- Old addresses from the previous site -> new pages
+OLD = {"home": "/", "services": "/how-it-works", "about-us": "/about", "contact": "/tell-your-story", "contact-us": "/tell-your-story",
+       "testimonials": "/#testimonials", "timeshare-cancellation": "/how-it-works", "story": "/tell-your-story", "complaints": "/wyndham-timeshare-complaints"}
+for old, new in OLD.items():
+    (ROOT / f"{old}.html").write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Exit Advocates</title><meta name="robots" content="noindex"><link rel="canonical" href="{SITE}{new}"><meta http-equiv="refresh" content="0; url={new}"><script>location.replace("{new}")</script></head><body><p><a href="{new}">Continue to Exit Advocates</a></p></body></html>')
 
 pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "public-record", "wyndham-timeshare-complaints", "timeshare-sales-whistleblowers", "testimonial", "about", "tell-your-story", "terms", "privacy"]
 today = datetime.date.today().isoformat()
