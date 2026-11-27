@@ -2,7 +2,7 @@
 """Builds the Exit Advocates static site. Edit the text here, run `python3 build.py`, commit the output.
 Line: EA. Copy rules: no guarantee or promise of any result, not a law firm, never tell an owner to stop paying,
 no rental-business mentions."""
-import pathlib, datetime
+import pathlib, datetime, json
 ROOT = pathlib.Path(__file__).parent
 SITE = "https://www.exitadvocates.com"
 EFFECTIVE = "November 27, 2026"
@@ -15,7 +15,7 @@ def contact_line():
     # assets/site.js adds the email and phone here once they are set in that file.
     return '<span data-contact>use the <a href="/tell-your-story">form on this site</a></span>'
 
-def page(slug, title, desc, body, cta=True, noindex=False):
+def page(slug, title, desc, body, cta=True, noindex=False, ld=None):
     nav = "".join(f'<a href="{h}"{" class=\"btn small\"" if h=="/tell-your-story" else ""}>{t}</a>' for h, t in NAV)
     canon = SITE + ("/" if slug == "index" else "/" + slug)
     band = '''<section class="band"><div class="wrap"><h2>Tell us what happened</h2>
@@ -26,7 +26,7 @@ def page(slug, title, desc, body, cta=True, noindex=False):
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}"><link rel="stylesheet" href="/assets/style.css">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">{"<meta name=robots content=noindex>" if noindex else ""}
-<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
+{("<script type=application/ld+json>"+json.dumps(ld)+"</script>") if ld else ""}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap head"><a class="brand" href="/">Exit <span>Advocates</span></a><nav aria-label="Main">{nav}</nav></div></header>
@@ -34,7 +34,7 @@ def page(slug, title, desc, body, cta=True, noindex=False):
 {band}
 <footer><div class="wrap">
 <p class="disc"><strong>Exit Advocates is not a law firm and does not give legal advice.</strong> We do not promise or guarantee that any timeshare contract will be cancelled, that any money will be refunded, or any other result. We are independent and are not affiliated with any timeshare company. You remain responsible for your contract and your payments unless the company you owe releases you in writing.</p>
-<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/public-record">The public record</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
+<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/public-record">The public record</a> · <a href="/wyndham-timeshare-complaints">File a complaint</a> · <a href="/timeshare-sales-whistleblowers">For sales employees</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
 <p class="small">© {datetime.date.today().year} Exit Advocates, Costa Mesa, California.</p>
 </div></footer>
 <script src="/assets/site.js" defer></script>
@@ -42,8 +42,8 @@ def page(slug, title, desc, body, cta=True, noindex=False):
     out = ROOT / f"{slug}.html"; out.parent.mkdir(exist_ok=True); out.write_text(html)
 
 # ---------------------------------------------------------------- Home
-page("index", "Exit Advocates - Help for timeshare owners who were misled",
- "If you were told something untrue to get you to buy a timeshare, we help you put what happened into a clear written complaint in your own words.",
+page("index", "Exit Advocates - Timeshare owner complaints, stories and the public record",
+ "Were you misled when you bought a Wyndham or other timeshare? Tell your story in your own words, file a complaint that counts, and read the public record of timeshare sales practices.",
 '''<section class="hero"><div class="wrap hero-grid"><div>
 <h1>Were you told something that was not true when you bought your timeshare?</h1>
 <p class="lead">You are not alone, and you are not foolish. We help owners who were misled put what happened into a clear, factual complaint, in their own words, addressed to the people at the top of the company.</p>
@@ -89,8 +89,8 @@ page("index", "Exit Advocates - Help for timeshare owners who were misled",
 <p>Owners who wish to can have their own story page, in their own words, to share with family, friends and anyone who will listen. Nothing is published until you have read it and agreed to it in writing. <a href="/stories">Read the stories</a>.</p>
 <h2>Why your story matters beyond your own contract</h2>
 <p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
-<p><a class="btn ghost" href="/public-record">See the public record</a></p>
-</div></section>''')
+<p><a class="btn ghost" href="/public-record">See the public record</a> <a class="btn ghost" href="/wyndham-timeshare-complaints">How to file a complaint</a></p>
+</div></section>''', ld={"@context":"https://schema.org","@type":"Organization","name":"Exit Advocates","url":SITE,"description":"An advocacy group that gathers timeshare owners' first-hand accounts of how their timeshares were sold.","founder":{"@type":"Person","name":"John Ellis"},"areaServed":"US"})
 
 # ---------------------------------------------------------------- How it works
 page("how-it-works", "How it works - Exit Advocates",
@@ -159,7 +159,7 @@ page("tell-your-story", "Tell us what happened - Exit Advocates",
 <fieldset><legend>About you</legend>
 <label for="name">Your name *</label><input id="name" name="name" autocomplete="name" required>
 <label for="relationship">Are you the owner?</label>
-<select id="relationship" name="relationship"><option>I am the owner</option><option>I am a family member helping the owner</option><option>I want to help other owners</option><option>Other</option></select>
+<select id="relationship" name="relationship"><option>I am the owner</option><option>I am a family member helping the owner</option><option>I worked in timeshare sales</option><option>I want to help other owners</option><option>Other</option></select>
 <div class="row"><div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
 <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div></div>
 <p class="hint">Please give us a phone number or an email address, whichever you prefer.</p>
@@ -369,7 +369,7 @@ EXIT_REC = rec("Washington: an exit company pays $2.61 million over its \"100 pe
      '''<p>The Washington Attorney General announced that timeshare exit company Reed Hein &amp; Associates must stop its deceptive practices and pay $2.61 million. The office said the company "deceptively advertised a 100 percent money-back guarantee," and that more than 2,800 Washington residents paid upfront fees ranging from just under $3,000 to tens of thousands of dollars, many of them still waiting for an exit years later.</p>
 <p>This is why Exit Advocates makes no guarantee and promises no result. Be careful with anyone who does.</p>''',
      "https://www.atg.wa.gov/news/news-releases/ag-ferguson-reed-hein-pay-261-million-resolve-timeshare-exit-scheme-lawsuit", "Washington State Attorney General")
-page("public-record", "testimonial", "The public record - Exit Advocates",
+page("public-record", "wyndham-timeshare-complaints", "timeshare-sales-whistleblowers", "testimonial", "The public record - Exit Advocates",
  "Court verdicts, attorney general settlements and news reports about timeshare sales practices, each linked to its original source.",
 '''<section class="hero slim"><div class="wrap"><h1>The public record</h1>
 <p class="lead">You do not have to take our word for it. These are court outcomes, state attorney general actions and news reports about how timeshares have been sold, each linked to its original source.</p></div></section>
@@ -419,10 +419,73 @@ page("testimonial", "Share a few words - Exit Advocates",
 </div></section>
 <script src="/assets/form.js" defer></script>''', cta=False)
 
+FAQ_HTML = '<h3>Can Exit Advocates cancel my Wyndham timeshare contract?</h3><p>No one can honestly promise that. Exit Advocates is not a law firm and does not promise or guarantee that any contract will be cancelled or any money refunded. We help owners who were misled put what happened into a clear written complaint in their own words. The company decides how to respond.</p><h3>Does it cost anything to file a complaint with a government agency?</h3><p>No. Filing a complaint with your state attorney general, the Federal Trade Commission or the Consumer Financial Protection Bureau is free, and you can do it yourself.</p><h3>Should I stop paying while my complaint is pending?</h3><p>We do not advise anyone to stop paying. You remain responsible for your contract, loan and maintenance fees unless the company releases you in writing, and stopping payments can lead to collections, credit damage and foreclosure. Speak with an attorney licensed in your state before making that decision.</p><h3>I just signed. Can I still cancel?</h3><p>Timeshare purchases come with a short cancellation period set by state law, and the deadline and the exact method are written in your contract. It is usually only a few days. If you may still be inside it, read that section of your contract today and follow its instructions exactly, in writing.</p><h3>Will my complaint be public?</h3><p>It depends on the agency. Some publish complaints or release them on request, and some keep them confidential. Ask the agency before you file if that matters to you.</p>'
+FAQ_LD = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': 'Can Exit Advocates cancel my Wyndham timeshare contract?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'No one can honestly promise that. Exit Advocates is not a law firm and does not promise or guarantee that any contract will be cancelled or any money refunded. We help owners who were misled put what happened into a clear written complaint in their own words. The company decides how to respond.'}}, {'@type': 'Question', 'name': 'Does it cost anything to file a complaint with a government agency?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'No. Filing a complaint with your state attorney general, the Federal Trade Commission or the Consumer Financial Protection Bureau is free, and you can do it yourself.'}}, {'@type': 'Question', 'name': 'Should I stop paying while my complaint is pending?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'We do not advise anyone to stop paying. You remain responsible for your contract, loan and maintenance fees unless the company releases you in writing, and stopping payments can lead to collections, credit damage and foreclosure. Speak with an attorney licensed in your state before making that decision.'}}, {'@type': 'Question', 'name': 'I just signed. Can I still cancel?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'Timeshare purchases come with a short cancellation period set by state law, and the deadline and the exact method are written in your contract. It is usually only a few days. If you may still be inside it, read that section of your contract today and follow its instructions exactly, in writing.'}}, {'@type': 'Question', 'name': 'Will my complaint be public?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'It depends on the agency. Some publish complaints or release them on request, and some keep them confidential. Ask the agency before you file if that matters to you.'}}]}
+
+# ---------------------------------------------------------------- Complaints guide
+page("wyndham-timeshare-complaints", "Wyndham timeshare complaints: where to file one and what is on the record - Exit Advocates",
+ "How and where to file a complaint about a Wyndham timeshare sale, what to put in it, and the court verdicts and attorney general actions already on the public record.",
+'''<section class="hero slim"><div class="wrap"><h1>Wyndham timeshare complaints: where to file one, and what is already on the record</h1>
+<p class="lead">If you believe you were misled when you bought or upgraded a Wyndham timeshare, you are not the first. This page explains where a complaint actually counts, what to put in it, and what is already public.</p></div></section>
+<section><div class="wrap narrow">
+<p class="note">Exit Advocates is independent and is not affiliated with Wyndham or any timeshare company. This page is general information, not legal advice.</p>
+<h2>Where to file a complaint</h2>
+<p>Filing with a government agency is free, and you can do it yourself. Each complaint becomes part of a record that regulators use to decide where to look.</p>
+<ul>
+<li><strong>Your state attorney general's consumer protection office</strong>, in the state where you live.</li>
+<li><strong>The attorney general and the timeshare regulator in the state where you bought.</strong> Many states have an agency that licenses timeshare sales. In Florida it is the Department of Business and Professional Regulation.</li>
+<li><strong>The Federal Trade Commission</strong> at <a href="https://reportfraud.ftc.gov" rel="noopener">reportfraud.ftc.gov</a>.</li>
+<li><strong>The Consumer Financial Protection Bureau</strong> at <a href="https://www.consumerfinance.gov/complaint/" rel="noopener">consumerfinance.gov/complaint</a>, if your complaint involves the loan or a credit card opened at the sale.</li>
+<li><strong>The company itself, in writing.</strong> Keep a copy and proof of the date you sent it.</li>
+</ul>
+<h2>What to put in it</h2>
+<ul class="ticks">
+<li>The date and place of the sale, and the names of the salespeople if you have them.</li>
+<li>What you were told, as close to the actual words as you can remember.</li>
+<li>What you signed because of it, and what you found out afterward.</li>
+<li>Your age at the time, if you were 65 or older.</li>
+<li>What you paid, what you still owe, and your yearly fees.</li>
+<li>Copies, never originals, of the contract and anything you were handed that day.</li>
+</ul>
+<p>Stick to what you saw, heard and signed. Facts carry further than anger, and a dated, specific account is hard to dismiss.</p>
+<h2>What is already on the public record</h2>
+<p>A San Francisco jury awarded $20 million to a Wyndham salesperson who said she was fired after reporting sales to elderly buyers. Wisconsin reached a settlement with Wyndham that refunded 29 buyers. New York's attorney general obtained changes to how timeshares were sold there. Each is summarized, with the company's response and a link to the source, on <a href="/public-record">the public record</a>.</p>
+<h2>Common questions</h2>
+''' + FAQ_HTML + '''
+<h2>Add your account to the record</h2>
+<p>We gather owners' first-hand accounts, with their written permission, so the pattern can be seen by the people who write the rules. If we can help you put yours into a clear complaint, we will tell you. If we cannot, we will say so. <a href="/tell-your-story">Tell us what happened</a>.</p>
+</div></section>''', ld=FAQ_LD)
+
+# ---------------------------------------------------------------- Sales employees
+page("timeshare-sales-whistleblowers", "For current and former timeshare sales employees - Exit Advocates",
+ "If you worked in timeshare sales and saw buyers misled, here is how to speak up safely, and where the official whistleblower channels are.",
+'''<section class="hero slim"><div class="wrap"><h1>If you worked in timeshare sales and saw buyers misled</h1>
+<p class="lead">Owners can describe what they were told. Only the people who worked the sales floor can describe what they were trained to say.</p></div></section>
+<section><div class="wrap narrow">
+<h2>What we would like to hear</h2>
+<p>Your own first-hand account: how you were trained, what the presentation was designed to do, what happened to buyers who were elderly or confused, and what happened to employees who objected. Tell us what you personally saw and heard.</p>
+<h2>Protect yourself first</h2>
+<ul class="crosses">
+<li>Exit Advocates is not a law firm and cannot advise you about your rights or your obligations to an employer.</li>
+<li>Please do not send us company documents, customer records, recordings or anything you signed an agreement to keep confidential. Tell us what you witnessed in your own words.</li>
+<li>Before you share documents with anyone, speak with an attorney who handles employment or whistleblower matters. Many offer a first conversation at no charge.</li>
+</ul>
+<h2>Official channels</h2>
+<ul>
+<li>Your state attorney general's consumer protection office.</li>
+<li>The Federal Trade Commission at <a href="https://reportfraud.ftc.gov" rel="noopener">reportfraud.ftc.gov</a>.</li>
+<li>The U.S. Securities and Exchange Commission's whistleblower office at <a href="https://www.sec.gov/whistleblower" rel="noopener">sec.gov/whistleblower</a>, for possible securities law violations at a publicly traded company.</li>
+</ul>
+<h2>It has been done before</h2>
+<p>In 2016 a San Francisco jury awarded $20 million to a Wyndham salesperson who said she was fired after reporting sales to elderly buyers. The company said it disagreed with the verdict. The summary and source are on <a href="/public-record">the public record</a>.</p>
+<h2>Talk to us</h2>
+<p>Use <a href="/tell-your-story">the form</a> and choose "I worked in timeshare sales". We will not publish or share your account, or your name, without your written permission.</p>
+</div></section>''')
+
 page("404", "Page not found - Exit Advocates", "Page not found.",
  '<section class="hero slim"><div class="wrap"><h1>That page is not here</h1><p class="lead"><a href="/">Go to the home page</a></p></div></section>')
 
-pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "public-record", "testimonial", "about", "tell-your-story", "terms", "privacy"]
+pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "public-record", "wyndham-timeshare-complaints", "timeshare-sales-whistleblowers", "testimonial", "about", "tell-your-story", "terms", "privacy"]
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   + "".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages) + "</urlset>\n")
