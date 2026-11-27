@@ -8,7 +8,7 @@ var CONTACT_PHONE = "";   // public phone number, for example "(555) 555-0100"
   if (parts.length) [].forEach.call(document.querySelectorAll("[data-contact]"), function (el) {
     el.innerHTML = parts.join(", or ") + ', or use the <a href="/tell-your-story">form on this site</a>';
   });
-  // Testimonials: assets/testimonials.json is a list of {"quote": "...", "name": "First name and last initial", "place": "City, ST"}.
+  // Testimonials: assets/testimonials.json is a list of {"quote": "...", "name": "First name and last initial", "place": "City, ST", "photo": "/assets/img/file.jpg" (optional)}.
   var box = document.getElementById("testimonial-list");
   if (!box) return;
   fetch("/assets/testimonials.json").then(function (r) { return r.json(); }).then(function (list) {
@@ -17,6 +17,7 @@ var CONTACT_PHONE = "";   // public phone number, for example "(555) 555-0100"
       var card = document.createElement("div"); card.className = "card";
       var q = document.createElement("blockquote"); q.textContent = "“" + t.quote + "”";
       var c = document.createElement("cite"); c.textContent = t.name + (t.place ? ", " + t.place : "");
+      if (t.photo) { var im = document.createElement("img"); im.src = t.photo; im.alt = t.name; im.className = "t-photo"; im.loading = "lazy"; card.appendChild(im); }
       card.appendChild(q); card.appendChild(c); box.appendChild(card);
     });
     document.getElementById("testimonials").hidden = false;
