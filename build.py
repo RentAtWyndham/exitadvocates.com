@@ -369,7 +369,7 @@ EXIT_REC = rec("Washington: an exit company pays $2.61 million over its \"100 pe
      '''<p>The Washington Attorney General announced that timeshare exit company Reed Hein &amp; Associates must stop its deceptive practices and pay $2.61 million. The office said the company "deceptively advertised a 100 percent money-back guarantee," and that more than 2,800 Washington residents paid upfront fees ranging from just under $3,000 to tens of thousands of dollars, many of them still waiting for an exit years later.</p>
 <p>This is why Exit Advocates makes no guarantee and promises no result. Be careful with anyone who does.</p>''',
      "https://www.atg.wa.gov/news/news-releases/ag-ferguson-reed-hein-pay-261-million-resolve-timeshare-exit-scheme-lawsuit", "Washington State Attorney General")
-page("public-record", "The public record - Exit Advocates",
+page("public-record", "testimonial", "The public record - Exit Advocates",
  "Court verdicts, attorney general settlements and news reports about timeshare sales practices, each linked to its original source.",
 '''<section class="hero slim"><div class="wrap"><h1>The public record</h1>
 <p class="lead">You do not have to take our word for it. These are court outcomes, state attorney general actions and news reports about how timeshares have been sold, each linked to its original source.</p></div></section>
@@ -383,10 +383,46 @@ page("public-record", "The public record - Exit Advocates",
 <p>A public record shows that it has happened. Your own account, in your own words, shows that it is still happening. <a href="/tell-your-story">Tell us what happened</a>.</p>
 </div></section>''')
 
+
+# ---------------------------------------------------------------- Testimonial (uses the same intake backend; relationship = Testimonial)
+page("testimonial", "Share a few words - Exit Advocates",
+ "If John Ellis helped you, share a few words about your experience.",
+'''<section class="hero slim"><div class="wrap"><h1>Share a few words</h1>
+<p class="lead">If John helped you at some point over the years, a few honest sentences about your experience would mean a great deal, and may help the next owner decide to speak up.</p></div></section>
+<section><div class="wrap narrow">
+<form id="intake" novalidate data-told-msg="Please write a sentence or two about your experience." data-button="Send my words">
+<input type="hidden" name="relationship" value="Testimonial">
+<fieldset><legend>About you</legend>
+<label for="name">Your name *</label><input id="name" name="name" autocomplete="name" required>
+<div class="row"><div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+<div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div></div>
+<p class="hint">An email address or a phone number, so we can confirm it is really you.</p>
+<label for="state">City and state</label><input id="state" name="state" placeholder="For example, Duncan, SC">
+</fieldset>
+<fieldset><legend>Your experience</legend>
+<label for="what_told">In your own words, what was your experience with John? *</label>
+<textarea id="what_told" name="what_told" rows="7" required></textarea>
+<p class="hint">Just the truth, good or bad. Please describe what actually happened for you.</p>
+</fieldset>
+<fieldset><legend>Your permission</legend>
+<label class="check"><input type="checkbox" name="consent_contact" required> <span>Yes, Exit Advocates may contact me about what I have written. *</span></label>
+<label class="check"><input type="checkbox" name="consent_quote"> <span>Exit Advocates may publish my words on its website with my first name, last initial, and city and state.</span></label>
+<p class="hint">We will not publish anything without the second box ticked. If you also want to tell the full story of how your timeshare was sold to you, use <a href="/tell-your-story">Tell us what happened</a>. By sending this you agree to our <a href="/terms">Terms and Conditions</a> and <a href="/privacy">Privacy Policy</a>.</p>
+</fieldset>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="form-msg" role="alert" aria-live="assertive"></div>
+<button class="btn" type="submit">Send my words</button>
+</form>
+<div id="thanks" hidden><h2>Thank you. That means a lot.</h2>
+<p>Your reference is <strong id="case-id"></strong>. If you gave permission, your words may appear on the site after John has read them.</p>
+<p><a href="/">Back to the home page</a></p></div>
+</div></section>
+<script src="/assets/form.js" defer></script>''', cta=False)
+
 page("404", "Page not found - Exit Advocates", "Page not found.",
  '<section class="hero slim"><div class="wrap"><h1>That page is not here</h1><p class="lead"><a href="/">Go to the home page</a></p></div></section>')
 
-pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "public-record", "about", "tell-your-story", "terms", "privacy"]
+pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "public-record", "testimonial", "about", "tell-your-story", "terms", "privacy"]
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   + "".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages) + "</urlset>\n")

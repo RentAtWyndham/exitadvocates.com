@@ -13,7 +13,7 @@ var ENDPOINT = "https://script.google.com/macros/s/AKfycbz3bysZwwWf1mXgRoU6RoRP-
     if (!f.name.value.trim()) return fail("Please tell us your name.", f.name);
     if (!f.phone.value.trim() && !f.email.value.trim()) return fail("Please give us a phone number or an email address so we can reach you.", f.phone);
     if (f.email.value.trim() && !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) return fail("That email address does not look complete. Please check it.", f.email);
-    if (f.what_told.value.trim().length < 20) return fail("Please tell us, in a sentence or two, what you were told that turned out not to be true.", f.what_told);
+    if (f.what_told.value.trim().length < 20) return fail(form.getAttribute("data-told-msg") || "Please tell us, in a sentence or two, what you were told that turned out not to be true.", f.what_told);
     if (!f.consent_contact.checked) return fail("Please tick the first permission box so we are allowed to contact you.", f.consent_contact);
     if (!ENDPOINT) return fail("Our form is not connected yet, so your story was not sent. Please try again later.");
     var data = { page: location.pathname, sent_at: new Date().toISOString() };
@@ -30,7 +30,7 @@ var ENDPOINT = "https://script.google.com/macros/s/AKfycbz3bysZwwWf1mXgRoU6RoRP-
         form.hidden = true; var t = document.getElementById("thanks"); t.hidden = false; t.scrollIntoView({ block: "start" });
       })
       .catch(function () {
-        btn.disabled = false; btn.textContent = "Send my story";
+        btn.disabled = false; btn.textContent = form.getAttribute("data-button") || "Send my story";
         fail("We could not save your story just now. Nothing was lost on this page. Please try again in a minute.");
       });
   });
