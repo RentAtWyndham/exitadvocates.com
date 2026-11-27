@@ -35,7 +35,8 @@ def page(slug, title, desc, body, cta=True, noindex=False, ld=None):
 <footer><div class="wrap">
 <p class="disc"><strong>Exit Advocates is not a law firm and does not give legal advice.</strong> We do not promise or guarantee that any timeshare contract will be cancelled, that any money will be refunded, or any other result. We are independent and are not affiliated with any timeshare company. You remain responsible for your contract and your payments unless the company you owe releases you in writing.</p>
 <p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/public-record">The public record</a> · <a href="/wyndham-timeshare-complaints">File a complaint</a> · <a href="/timeshare-sales-whistleblowers">For sales employees</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
-<p class="small">© {datetime.date.today().year} Exit Advocates, Costa Mesa, California.</p>
+<p class="foot-contact">Exit Advocates · 770 Mays Blvd #4459, Incline Village, NV 89450 · <a href="tel:+19493578970">949.357.8970</a> · <a href="mailto:exitadvocates@gmail.com">exitadvocates@gmail.com</a></p>
+<p class="small">© {datetime.date.today().year} Exit Advocates, a business of Ellisius, Inc.</p>
 </div></footer>
 <script src="/assets/site.js" defer></script>
 </body></html>'''
@@ -90,7 +91,7 @@ page("index", "Exit Advocates - Timeshare owner complaints, stories and the publ
 <h2>Why your story matters beyond your own contract</h2>
 <p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
 <p><a class="btn ghost" href="/public-record">See the public record</a> <a class="btn ghost" href="/wyndham-timeshare-complaints">How to file a complaint</a></p>
-</div></section>''', ld={"@context":"https://schema.org","@type":"Organization","name":"Exit Advocates","url":SITE,"description":"An advocacy group that gathers timeshare owners' first-hand accounts of how their timeshares were sold.","founder":{"@type":"Person","name":"John Ellis"},"areaServed":"US"})
+</div></section>''', ld={"@context":"https://schema.org","@type":"Organization","name":"Exit Advocates","url":SITE,"description":"An advocacy group that gathers timeshare owners' first-hand accounts of how their timeshares were sold.","founder":{"@type":"Person","name":"John Ellis"},"email":"exitadvocates@gmail.com","telephone":"+1-949-357-8970","address":{"@type":"PostalAddress","streetAddress":"770 Mays Blvd #4459","addressLocality":"Incline Village","addressRegion":"NV","postalCode":"89450","addressCountry":"US"},"areaServed":"US"})
 
 # ---------------------------------------------------------------- How it works
 page("how-it-works", "How it works - Exit Advocates",
@@ -144,7 +145,9 @@ page("about", "About - Exit Advocates",
 <p>We want timeshare to be a reputable business that works for owners as well as developers.</p>
 <h2>What we are not</h2>
 <p>We are not a law firm, and we are not affiliated with any timeshare company. We do not promise outcomes. We will always tell you plainly what we can and cannot do.</p>
-<p>To reach us, ''' + contact_line() + '''.</p>
+<h2>Contact</h2>
+<p>Exit Advocates<br>770 Mays Blvd #4459<br>Incline Village, NV 89450<br><a href="tel:+19493578970">949.357.8970</a><br><a href="mailto:exitadvocates@gmail.com">exitadvocates@gmail.com</a></p>
+<p>Or use the <a href="/tell-your-story">form on this site</a>.</p>
 </div></section>''')
 
 # ---------------------------------------------------------------- Intake form
@@ -292,7 +295,7 @@ f'''<section class="hero slim"><div class="wrap"><h1>Terms and Conditions</h1><p
 <h2>19. Changes and general terms</h2>
 <p>We may update these Terms. The effective date above shows the latest version, and the updated Terms apply from the date they are posted. If any part of these Terms is found unenforceable, the rest stays in effect. These Terms and the Privacy Policy are the whole agreement between you and us about the Site.</p>
 <h2>20. Contact</h2>
-<p>Exit Advocates, Costa Mesa, California. To reach us, {contact_line()}.</p>
+<p>Exit Advocates, 770 Mays Blvd #4459, Incline Village, NV 89450. To reach us, {contact_line()}.</p>
 </div></section>''', cta=False)
 
 

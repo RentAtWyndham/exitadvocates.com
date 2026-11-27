@@ -1,6 +1,6 @@
 // Exit Advocates site settings. Edit ONLY the two values below, and assets/testimonials.json.
-var CONTACT_EMAIL = "";   // public email, shown on About, Terms and Privacy once it is confirmed to work
-var CONTACT_PHONE = "";   // public phone number, for example "(555) 555-0100"
+var CONTACT_EMAIL = "exitadvocates@gmail.com";   // public email, shown on About, Terms and Privacy once it is confirmed to work
+var CONTACT_PHONE = "949.357.8970";   // public phone number, for example "(555) 555-0100"
 (function () {
   var parts = [];
   if (CONTACT_PHONE) parts.push('call <a href="tel:' + CONTACT_PHONE.replace(/[^0-9+]/g, "") + '">' + CONTACT_PHONE + "</a>");
