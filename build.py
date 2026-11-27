@@ -16,6 +16,7 @@ def contact_line():
     return '<span data-contact>use the <a href="/tell-your-story">form on this site</a></span>'
 
 def page(slug, title, desc, body, cta=True, noindex=False, ld=None):
+    assert isinstance(cta, bool) and isinstance(noindex, bool) and (ld is None or isinstance(ld, dict)) and "<h1" in body and len(title) > 12, "bad page() call: " + slug
     nav = "".join(f'<a href="{h}"{" class=\"btn small\"" if h=="/tell-your-story" else ""}>{t}</a>' for h, t in NAV)
     canon = SITE + ("/" if slug == "index" else "/" + slug)
     band = '''<section class="band"><div class="wrap"><h2>Tell us what happened</h2>
@@ -372,7 +373,7 @@ EXIT_REC = rec("Washington: an exit company pays $2.61 million over its \"100 pe
      '''<p>The Washington Attorney General announced that timeshare exit company Reed Hein &amp; Associates must stop its deceptive practices and pay $2.61 million. The office said the company "deceptively advertised a 100 percent money-back guarantee," and that more than 2,800 Washington residents paid upfront fees ranging from just under $3,000 to tens of thousands of dollars, many of them still waiting for an exit years later.</p>
 <p>This is why Exit Advocates makes no guarantee and promises no result. Be careful with anyone who does.</p>''',
      "https://www.atg.wa.gov/news/news-releases/ag-ferguson-reed-hein-pay-261-million-resolve-timeshare-exit-scheme-lawsuit", "Washington State Attorney General")
-page("public-record", "wyndham-timeshare-complaints", "timeshare-sales-whistleblowers", "testimonial", "The public record - Exit Advocates",
+page("public-record", "The public record - Exit Advocates",
  "Court verdicts, attorney general settlements and news reports about timeshare sales practices, each linked to its original source.",
 '''<section class="hero slim"><div class="wrap"><h1>The public record</h1>
 <p class="lead">You do not have to take our word for it. These are court outcomes, state attorney general actions and news reports about how timeshares have been sold, each linked to its original source.</p></div></section>
