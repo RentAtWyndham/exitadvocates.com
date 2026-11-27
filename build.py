@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Builds the Exit Advocates static site. Edit the text here, run `python3 build.py`, commit the output.
+Line: EA. Copy rules: no guarantee or promise of any result, not a law firm, never tell an owner to stop paying,
+no rental-business mentions."""
+import pathlib, datetime
+ROOT = pathlib.Path(__file__).parent
+SITE = "https://www.exitadvocates.com"
+EFFECTIVE = "November 27, 2026"
+CONTACT_EMAIL = ""   # set when the mailbox is confirmed, e.g. "help@exitadvocates.com"
+PHONE = ""           # set when John picks the public number
+
+NAV = [("/", "Home"), ("/how-it-works", "How it works"), ("/about", "About"), ("/tell-your-story", "Tell us what happened")]
+
+def contact_line():
+    bits = []
+    if PHONE: bits.append(f'call <a href="tel:{PHONE}">{PHONE}</a>')
+    if CONTACT_EMAIL: bits.append(f'email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>')
+    bits.append('use the <a href="/tell-your-story">form on this site</a>')
+    return ", or ".join(bits)
+
+def page(slug, title, desc, body, cta=True):
+    nav = "".join(f'<a href="{h}"{" class=\"btn small\"" if h=="/tell-your-story" else ""}>{t}</a>' for h, t in NAV)
+    canon = SITE + ("/" if slug == "index" else "/" + slug)
+    band = '''<section class="band"><div class="wrap"><h2>Tell us what happened</h2>
+<p>It takes about ten minutes. There is no charge to tell us your story, and no obligation.</p>
+<p><a class="btn" href="/tell-your-story">Start here</a></p></div></section>''' if cta else ""
+    html = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title><meta name="description" content="{desc}">
+<link rel="canonical" href="{canon}"><link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head"><a class="brand" href="/">Exit <span>Advocates</span></a><nav aria-label="Main">{nav}</nav></div></header>
+<main id="main">{body}</main>
+{band}
+<footer><div class="wrap">
+<p class="disc"><strong>Exit Advocates is not a law firm and does not give legal advice.</strong> We do not promise or guarantee that any timeshare contract will be cancelled, that any money will be refunded, or any other result. We are independent and are not affiliated with any timeshare company. You remain responsible for your contract and your payments unless the company you owe releases you in writing.</p>
+<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
+<p class="small">© {datetime.date.today().year} Exit Advocates, Costa Mesa, California.</p>
+</div></footer>
+</body></html>'''
+    (ROOT / f"{slug}.html").write_text(html)
+
+# ---------------------------------------------------------------- Home
+page("index", "Exit Advocates - Help for timeshare owners who were misled",
+ "If you were told something untrue to get you to buy a timeshare, we help you put what happened into a clear written complaint in your own words.",
+'''<section class="hero"><div class="wrap">
+<h1>Were you told something that was not true when you bought your timeshare?</h1>
+<p class="lead">You are not alone, and you are not foolish. We help owners who were misled put what happened into a clear, factual complaint, in their own words, addressed to the people at the top of the company.</p>
+<p><a class="btn" href="/tell-your-story">Tell us what happened</a> <a class="btn ghost" href="/how-it-works">How it works</a></p>
+<p class="note">No charge to tell us your story. No pressure. No promises we cannot keep.</p>
+</div></section>
+
+<section><div class="wrap">
+<h2>Who we help</h2>
+<div class="cards">
+<div class="card"><h3>Owners who were lied to</h3><p>You bought, or upgraded, because of something a salesperson told you, and it turned out not to be true. You can describe what was said, or you have something that shows it.</p></div>
+<div class="card"><h3>Older owners who were taken advantage of</h3><p>You, or your mother or father, were pressured into a purchase late in life that made no sense for your situation. Family members are welcome to contact us with the owner's permission.</p></div>
+<div class="card"><h3>Owners who want to be heard</h3><p>Even if we cannot help with your contract, your account matters. With your permission, it can be shared with the regulators and lawmakers who can change the rules.</p></div>
+</div></div></section>
+
+<section class="alt"><div class="wrap narrow">
+<h2>What we do, plainly</h2>
+<ul class="ticks">
+<li>We listen to what happened and ask the questions that bring out the facts: who said what, when, where, and what you signed because of it.</li>
+<li>We help you organize those facts and your documents into a clear written complaint. It is your letter. You review it, you sign it, and you decide whether to send it.</li>
+<li>We show you where you can also file your complaint with government agencies, at no cost.</li>
+<li>We tell you honestly when we do not think we can help.</li>
+</ul>
+<h2>What we do not do</h2>
+<ul class="crosses">
+<li>We are not attorneys and we do not give legal advice.</li>
+<li>We do not promise that your contract will be cancelled or that you will get money back. Nobody can honestly promise that.</li>
+<li>We do not tell anyone to stop making payments. That decision is yours, and it can have serious consequences.</li>
+<li>We do not take every case. We only help where an owner can show us they were misled or taken advantage of.</li>
+</ul>
+</div></section>
+
+<section><div class="wrap narrow">
+<h2>Why your story matters beyond your own contract</h2>
+<p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
+</div></section>''')
+
+# ---------------------------------------------------------------- How it works
+page("how-it-works", "How it works - Exit Advocates",
+ "The steps, the cost, and the honest limits of what Exit Advocates does for timeshare owners who were misled.",
+'''<section class="hero slim"><div class="wrap"><h1>How it works</h1>
+<p class="lead">Four steps, no surprises. You can stop at any point.</p></div></section>
+<section><div class="wrap narrow">
+<ol class="steps">
+<li><h3>Tell us what happened</h3><p>Fill in the form on this site. Write it the way you would tell a friend. There is no charge and no obligation.</p></li>
+<li><h3>We talk</h3><p>We call you at a time that suits you. We ask about dates, places, names, what you were told and what you signed. If we would like to record the call, we ask first and record only if you say yes on the call. A family member is welcome to join.</p></li>
+<li><h3>We tell you honestly whether we can help</h3><p>We help only where an owner can show us they were told something untrue that led to the purchase, or where an older owner was taken advantage of. If that is not your situation, we will say so and point you to free resources.</p></li>
+<li><h3>Your complaint, in your words</h3><p>We help you turn the facts and your documents into a clear written complaint to the company's leadership. You review every word, you sign it, and you decide whether and when to send it. We also show you how to file the same account with government consumer agencies.</p></li>
+</ol>
+
+<h2>What it costs</h2>
+<p>Telling us your story is free. Some of the help we give is free. Where there is a fee, it is set case by case with regard to what you can afford, it is written down, and you agree to it in writing before any paid work begins. You will never owe us anything you did not agree to in writing.</p>
+
+<h2>What happens after the letter is sent</h2>
+<p>The company decides how to respond. Some owners receive an offer, some receive a refusal, and some receive no answer. We cannot control or predict that, and we do not guarantee any result. What we can do is make sure your account is clear, factual, complete and on the record.</p>
+
+<h2>Important</h2>
+<p>You remain responsible for your contract, your loan and your maintenance fees unless the company releases you in writing. We do not advise anyone to stop paying. Stopping payments can lead to collections, damage to your credit, foreclosure and legal action. If you need advice about your legal rights, speak with an attorney licensed in your state.</p>
+
+<h2>Free places to file a complaint yourself</h2>
+<ul>
+<li>Your state attorney general's consumer protection office</li>
+<li>The Federal Trade Commission at <a href="https://reportfraud.ftc.gov" rel="noopener">reportfraud.ftc.gov</a></li>
+<li>The Consumer Financial Protection Bureau at <a href="https://www.consumerfinance.gov/complaint/" rel="noopener">consumerfinance.gov/complaint</a>, if your complaint involves a loan</li>
+</ul>
+</div></section>''')
+
+# ---------------------------------------------------------------- About
+page("about", "About - Exit Advocates",
+ "Exit Advocates was founded by John Ellis to help timeshare owners who were misled put their experience on the record.",
+'''<section class="hero slim"><div class="wrap"><h1>About Exit Advocates</h1>
+<p class="lead">We believe timeshare can be an honest product. Too often it is not sold honestly.</p></div></section>
+<section><div class="wrap narrow">
+<p>Exit Advocates was founded by John Ellis in Costa Mesa, California. John has spent more than a decade talking with timeshare owners, many of them retired, about what they were told in the sales room and what they found out afterward.</p>
+<p>The same accounts come up again and again: a promise made out loud that appears nowhere in the paperwork, a purchase pushed on someone in their eighties, an "upgrade" that solved nothing. Most of these owners were never foolish. They trusted someone who was paid to be trusted.</p>
+<h2>What we are working toward</h2>
+<p>Two things. First, to help individual owners who were misled say clearly, in writing and in their own words, what happened to them. Second, with each owner's permission, to bring those accounts to the regulators and lawmakers who can require honest sales practices, with particular care for older buyers.</p>
+<p>We want timeshare to be a reputable business that works for owners as well as developers.</p>
+<h2>What we are not</h2>
+<p>We are not a law firm, and we are not affiliated with any timeshare company. We do not promise outcomes. We will always tell you plainly what we can and cannot do.</p>
+<p>To reach us, ''' + contact_line() + '''.</p>
+</div></section>''')
+
+# ---------------------------------------------------------------- Intake form
+STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
+opts = "".join(f"<option>{s}</option>" for s in STATES)
+page("tell-your-story", "Tell us what happened - Exit Advocates",
+ "Tell Exit Advocates what happened when you bought your timeshare. No charge and no obligation.",
+'''<section class="hero slim"><div class="wrap"><h1>Tell us what happened</h1>
+<p class="lead">Take your time. Answer what you can and leave the rest. Only the fields marked * are required.</p></div></section>
+<section><div class="wrap narrow">
+<form id="intake" novalidate>
+<fieldset><legend>About you</legend>
+<label for="name">Your name *</label><input id="name" name="name" autocomplete="name" required>
+<label for="relationship">Are you the owner?</label>
+<select id="relationship" name="relationship"><option>I am the owner</option><option>I am a family member helping the owner</option><option>Other</option></select>
+<div class="row"><div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+<div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div></div>
+<p class="hint">Please give us a phone number or an email address, whichever you prefer.</p>
+<div class="row"><div><label for="state">State you live in</label><select id="state" name="state"><option value="">Choose</option>''' + opts + '''</select></div>
+<div><label for="best_time">Best time to call</label><input id="best_time" name="best_time" placeholder="For example, weekday mornings"></div></div>
+</fieldset>
+
+<fieldset><legend>About the purchase</legend>
+<div class="row"><div><label for="company">Timeshare company</label><input id="company" name="company"></div>
+<div><label for="location">Where the sale took place</label><input id="location" name="location" placeholder="Resort or city"></div></div>
+<div class="row"><div><label for="purchase_date">When (month and year is fine)</label><input id="purchase_date" name="purchase_date"></div>
+<div><label for="age_at_sale">Owner's age at the time</label><input id="age_at_sale" name="age_at_sale" inputmode="numeric"></div></div>
+<label for="salesperson">Salesperson's name, if you remember</label><input id="salesperson" name="salesperson">
+<div class="row"><div><label for="amount_paid">About how much have you paid?</label><input id="amount_paid" name="amount_paid"></div>
+<div><label for="loan_balance">Loan balance still owed, if any</label><input id="loan_balance" name="loan_balance"></div></div>
+<label for="maintenance_fee">Yearly maintenance fee</label><input id="maintenance_fee" name="maintenance_fee">
+</fieldset>
+
+<fieldset><legend>What happened</legend>
+<label for="what_told">What were you told that turned out not to be true? *</label>
+<textarea id="what_told" name="what_told" rows="7" required></textarea>
+<p class="hint">Write it the way you would tell a friend. Who said it, and what did you do because of it?</p>
+<label for="documents">What paperwork do you still have?</label>
+<textarea id="documents" name="documents" rows="3" placeholder="For example: contract, loan statement, notes from the day, emails"></textarea>
+<p class="hint">Please do not send documents yet. We will ask for them when we talk.</p>
+<label for="want">What would you like to happen?</label>
+<textarea id="want" name="want" rows="3"></textarea>
+</fieldset>
+
+<fieldset><legend>Your permission</legend>
+<label class="check"><input type="checkbox" name="consent_contact" required> <span>Yes, Exit Advocates may contact me by phone, email or text about what I have written here. * I can ask you to stop at any time.</span></label>
+<label class="check"><input type="checkbox" name="consent_share"> <span>Optional. Exit Advocates may share my account and documents with government agencies, regulators, lawmakers and attorneys working on timeshare consumer protection.</span></label>
+<label class="check"><input type="checkbox" name="consent_quote"> <span>Optional. Exit Advocates may quote my account publicly without my name.</span></label>
+<p class="hint">By sending this form you confirm that what you have written is true to the best of your knowledge, and you agree to our <a href="/terms">Terms and Conditions</a> and <a href="/privacy">Privacy Policy</a>. Exit Advocates is not a law firm, and sending this form does not make you a client.</p>
+</fieldset>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="form-msg" role="alert" aria-live="assertive"></div>
+<button class="btn" type="submit">Send my story</button>
+</form>
+<div id="thanks" hidden><h2>Thank you. We have your story.</h2>
+<p>Your reference is <strong id="case-id"></strong>. Please keep it.</p>
+<p>What happens next: John will read what you wrote and contact you, usually within two business days, at the phone number or email you gave. There is nothing you need to do until then, and you do not owe anything.</p>
+<p><a href="/how-it-works">Read how it works</a></p></div>
+</div></section>
+<script src="/assets/form.js" defer></script>''', cta=False)
+
+# ---------------------------------------------------------------- Privacy
+page("privacy", "Privacy Policy - Exit Advocates", "How Exit Advocates collects, uses and protects what you tell us.",
+f'''<section class="hero slim"><div class="wrap"><h1>Privacy Policy</h1><p class="lead">Effective {EFFECTIVE}</p></div></section>
+<section><div class="wrap narrow legal">
+<p>ExitAdvocates.com is operated by Ellisius, Inc., doing business as Exit Advocates, Costa Mesa, California.</p>
+<h2>What we collect</h2>
+<p>What you choose to give us: your name, phone number, email address, state, details of your timeshare purchase, your account of what happened, and any documents you later send us. If we speak by phone and you agree on the call, we may keep a recording and a written transcript.</p>
+<h2>How we use it</h2>
+<p>To contact you about your inquiry, to understand your situation, to help you prepare your own written complaint if we work together, and to keep an accurate record of what you told us and when.</p>
+<h2>When we share it</h2>
+<p>Only in these cases:</p>
+<ul>
+<li><strong>With your permission.</strong> If you tick the box, or later agree in writing, we may share your account and documents with government agencies, regulators, lawmakers and attorneys working on timeshare consumer protection. If you separately agree, we may quote your account publicly without your name. We will not publish your name with your account unless you agree to that in writing.</li>
+<li><strong>With service providers</strong> who store or process information for us, such as our email and document storage provider, under their own confidentiality obligations.</li>
+<li><strong>When the law requires it</strong>, for example in response to a subpoena or court order.</li>
+</ul>
+<p>We do not sell your information. We do not share it for advertising.</p>
+<h2>Not privileged</h2>
+<p>We are not a law firm. What you tell us is not protected by attorney-client privilege.</p>
+<h2>Call recording</h2>
+<p>We record a call only after telling you and only if you say yes on the call. You can decline or ask us to stop.</p>
+<h2>Cookies and tracking</h2>
+<p>This site uses no advertising cookies and no tracking pixels.</p>
+<h2>How long we keep it</h2>
+<p>We keep your account and documents for as long as they may be needed for the purposes above, including consumer protection work you gave permission for. You may ask us to delete what we hold, and we will do so unless the law requires us to keep it.</p>
+<h2>Your choices</h2>
+<p>You may ask to see, correct or delete what we hold about you, withdraw any permission you gave, or ask us to stop contacting you. Withdrawing a permission applies from then on; we cannot recall what was already shared. To make a request, {contact_line()}.</p>
+<h2>Children</h2>
+<p>This site is for adults. We do not knowingly collect information from anyone under 18.</p>
+<h2>Changes</h2>
+<p>If we change this policy we will post the new version here with a new effective date.</p>
+</div></section>''', cta=False)
+
+# ---------------------------------------------------------------- Terms
+page("terms", "Terms and Conditions - Exit Advocates", "The terms that apply when you use ExitAdvocates.com or contact Exit Advocates.",
+f'''<section class="hero slim"><div class="wrap"><h1>Terms and Conditions</h1><p class="lead">Effective {EFFECTIVE}</p></div></section>
+<section><div class="wrap narrow legal">
+<h2>1. Who we are</h2>
+<p>ExitAdvocates.com (the "Site") is operated by Ellisius, Inc., a California corporation doing business as Exit Advocates, Costa Mesa, California ("Exit Advocates," "we," "us"). By using the Site, sending us a form, or speaking with us, you agree to these Terms. If you do not agree, please do not use the Site.</p>
+<h2>2. We are not a law firm</h2>
+<p>Exit Advocates is not a law firm. We are not attorneys. We do not give legal advice, and nothing on the Site or said by us is legal advice. Using the Site, sending us information, or speaking with us does not create an attorney-client relationship, and what you tell us is not protected by attorney-client privilege. If you need legal advice, speak with an attorney licensed in your state. We also do not give tax, financial, credit or investment advice.</p>
+<h2>3. No guarantee of any result</h2>
+<p>We do not promise or guarantee any outcome. We do not guarantee that a timeshare contract will be cancelled, that you will be released from any obligation, that you will receive a refund or any money, or that your credit will be protected. Every situation is different. Anything described on the Site, including any account of another owner's experience, is an example only and does not predict what will happen for you.</p>
+<h2>4. Your contract and your payments are your decision</h2>
+<p>You remain responsible for your timeshare contract, loan and maintenance fees unless and until you are released in writing by the company you owe. We do not tell anyone to stop making payments. Stopping payments can lead to collection activity, damage to your credit, foreclosure and legal action. Any decision about your payments is yours alone, and you should get advice from a licensed attorney before making it.</p>
+<h2>5. Not affiliated with any timeshare company</h2>
+<p>Exit Advocates is independent. We are not affiliated with, endorsed by, or sponsored by any timeshare developer, resort, owners' association or exchange company. Company and resort names are the property of their owners and are used only to identify them.</p>
+<h2>6. The Site is general information</h2>
+<p>The Site is for general information. It may be incomplete or out of date, and laws differ from state to state. Do not rely on it as a substitute for professional advice about your own situation.</p>
+<h2>7. What we do, and when you become a client</h2>
+<p>We help an owner put their own experience into a clear written complaint to the timeshare company's leadership. The letter is the owner's letter: the owner reviews it, signs it and decides whether to send it. We help only owners who can show us that they were told something untrue that led them to buy, or who were elderly at the time of sale and were taken advantage of. We decide who we can help, and we may decline anyone. We do not negotiate legal claims, file anything with a court, or tell you what your legal rights are.</p>
+<p>Submitting a form or talking with us does not make you a client and does not oblige us to help you. Any paid service is provided only under a separate written agreement signed by you and by us. If that agreement and these Terms differ, that agreement controls for the service it covers.</p>
+<p>Some help is free. Where there is a fee, it is set case by case with regard to what you can afford, and it is written into your agreement and accepted by you before any paid work starts. You never owe us anything you did not agree to in writing.</p>
+<h2>8. What you send us</h2>
+<p>When you tell us your story or send documents, you confirm that:</p>
+<ul>
+<li>you are 18 or older and are describing your own first-hand experience, or you are authorized to act for the owner;</li>
+<li>what you tell us is true and complete to the best of your knowledge, and you will tell us if you learn something was wrong;</li>
+<li>the documents you send are genuine and you have the right to share them;</li>
+<li>you will not send us another person's private information unless you have the right to.</li>
+</ul>
+<p>You are responsible for the accuracy of what you send. We may decline or remove any submission.</p>
+<h2>9. How we may use your account</h2>
+<p>You keep ownership of your story and documents. We use them only in the ways you agree to. On our form you choose, separately, whether we may: (a) contact you; (b) share your account and documents with government agencies, regulators, lawmakers and attorneys working on timeshare consumer issues; and (c) quote your account publicly without your name. We will not publish your name with your account unless you separately agree in writing.</p>
+<p>For each permission you give, you grant us a non-exclusive, royalty-free permission to copy, store, summarize and share your account for that purpose. You may withdraw a permission at any time by writing to us. Withdrawal applies from then on; we cannot recall what was already shared. We may also disclose information when the law requires it, such as in response to a subpoena or court order. We do not pay for stories.</p>
+<h2>10. Call recording</h2>
+<p>We record a call only if you say yes on the call after we tell you it is being recorded. You may decline, and you may ask us to stop at any time. You agree not to record a call with us without telling us and getting our agreement first.</p>
+<h2>11. How we contact you</h2>
+<p>By giving us your phone number or email address you agree that we may call, email or text you about your inquiry at that number or address. Message and data rates may apply. You can tell us to stop at any time, by any reasonable means, including replying STOP to a text. Agreeing to be contacted is not a condition of any purchase.</p>
+<h2>12. Privacy</h2>
+<p>Our <a href="/privacy">Privacy Policy</a> explains what we collect and how we protect it. It is part of these Terms.</p>
+<h2>13. Referrals and other websites</h2>
+<p>We may give you the names of independent attorneys or other professionals, or link to other websites. They are independent of us. We do not control them and are not responsible for their advice, services or fees. Any relationship you form with them is between you and them. If we would receive any payment in connection with a referral, we will tell you in writing before you act on it.</p>
+<h2>14. Acceptable use and ownership of the Site</h2>
+<p>The Site and its content belong to us or our licensors. You may view and print it for your own personal use. You may not copy it for commercial use, interfere with the Site, try to access it without permission, or use it to send anything false, unlawful or harmful.</p>
+<h2>15. No warranties</h2>
+<p>The Site is provided "as is" and "as available." To the fullest extent the law allows, we disclaim all warranties, express or implied, including accuracy, fitness for a particular purpose and non-infringement.</p>
+<h2>16. Limit of liability</h2>
+<p>To the fullest extent the law allows, Exit Advocates, Ellisius, Inc., and their owners, employees and contractors are not liable for any indirect, incidental, special, consequential or punitive damages, or for any loss arising from your use of the Site or your reliance on anything on it. Our total liability for any claim arising from the Site is limited to the greater of $100 or the amount you paid us in the 12 months before the claim. Some states do not allow some of these limits, so they may not apply to you. Nothing in these Terms limits liability that cannot be limited by law.</p>
+<h2>17. Your responsibility to us</h2>
+<p>If a claim is made against us because something you sent us was knowingly false, was not yours to share, or because you broke these Terms, you agree to cover our reasonable losses and costs from that claim, to the extent the law allows.</p>
+<h2>18. Disputes</h2>
+<p>If you have a concern, please contact us first and give us 30 days to try to resolve it. These Terms are governed by California law, and any dispute will be heard in the state or federal courts located in Orange County, California, unless the law of your home state gives you the right to bring it there.</p>
+<h2>19. Changes and general terms</h2>
+<p>We may update these Terms. The effective date above shows the latest version, and the updated Terms apply from the date they are posted. If any part of these Terms is found unenforceable, the rest stays in effect. These Terms and the Privacy Policy are the whole agreement between you and us about the Site.</p>
+<h2>20. Contact</h2>
+<p>Exit Advocates, Costa Mesa, California. To reach us, {contact_line()}.</p>
+</div></section>''', cta=False)
+
+page("404", "Page not found - Exit Advocates", "Page not found.",
+ '<section class="hero slim"><div class="wrap"><h1>That page is not here</h1><p class="lead"><a href="/">Go to the home page</a></p></div></section>')
+
+pages = ["", "how-it-works", "about", "tell-your-story", "terms", "privacy"]
+today = datetime.date.today().isoformat()
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+  + "".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages) + "</urlset>\n")
+(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+(ROOT / "CNAME").write_text("www.exitadvocates.com\n")
+(ROOT / ".nojekyll").write_text("")
+print("built")

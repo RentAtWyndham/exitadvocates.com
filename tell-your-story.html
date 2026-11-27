@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tell us what happened - Exit Advocates</title><meta name="description" content="Tell Exit Advocates what happened when you bought your timeshare. No charge and no obligation.">
+<link rel="canonical" href="https://www.exitadvocates.com/tell-your-story"><link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Tell us what happened - Exit Advocates"><meta property="og:description" content="Tell Exit Advocates what happened when you bought your timeshare. No charge and no obligation."><meta property="og:type" content="website"><meta property="og:url" content="https://www.exitadvocates.com/tell-your-story">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap head"><a class="brand" href="/">Exit <span>Advocates</span></a><nav aria-label="Main"><a href="/">Home</a><a href="/how-it-works">How it works</a><a href="/about">About</a><a href="/tell-your-story" class="btn small">Tell us what happened</a></nav></div></header>
+<main id="main"><section class="hero slim"><div class="wrap"><h1>Tell us what happened</h1>
+<p class="lead">Take your time. Answer what you can and leave the rest. Only the fields marked * are required.</p></div></section>
+<section><div class="wrap narrow">
+<form id="intake" novalidate>
+<fieldset><legend>About you</legend>
+<label for="name">Your name *</label><input id="name" name="name" autocomplete="name" required>
+<label for="relationship">Are you the owner?</label>
+<select id="relationship" name="relationship"><option>I am the owner</option><option>I am a family member helping the owner</option><option>Other</option></select>
+<div class="row"><div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+<div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div></div>
+<p class="hint">Please give us a phone number or an email address, whichever you prefer.</p>
+<div class="row"><div><label for="state">State you live in</label><select id="state" name="state"><option value="">Choose</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option></select></div>
+<div><label for="best_time">Best time to call</label><input id="best_time" name="best_time" placeholder="For example, weekday mornings"></div></div>
+</fieldset>
+
+<fieldset><legend>About the purchase</legend>
+<div class="row"><div><label for="company">Timeshare company</label><input id="company" name="company"></div>
+<div><label for="location">Where the sale took place</label><input id="location" name="location" placeholder="Resort or city"></div></div>
+<div class="row"><div><label for="purchase_date">When (month and year is fine)</label><input id="purchase_date" name="purchase_date"></div>
+<div><label for="age_at_sale">Owner's age at the time</label><input id="age_at_sale" name="age_at_sale" inputmode="numeric"></div></div>
+<label for="salesperson">Salesperson's name, if you remember</label><input id="salesperson" name="salesperson">
+<div class="row"><div><label for="amount_paid">About how much have you paid?</label><input id="amount_paid" name="amount_paid"></div>
+<div><label for="loan_balance">Loan balance still owed, if any</label><input id="loan_balance" name="loan_balance"></div></div>
+<label for="maintenance_fee">Yearly maintenance fee</label><input id="maintenance_fee" name="maintenance_fee">
+</fieldset>
+
+<fieldset><legend>What happened</legend>
+<label for="what_told">What were you told that turned out not to be true? *</label>
+<textarea id="what_told" name="what_told" rows="7" required></textarea>
+<p class="hint">Write it the way you would tell a friend. Who said it, and what did you do because of it?</p>
+<label for="documents">What paperwork do you still have?</label>
+<textarea id="documents" name="documents" rows="3" placeholder="For example: contract, loan statement, notes from the day, emails"></textarea>
+<p class="hint">Please do not send documents yet. We will ask for them when we talk.</p>
+<label for="want">What would you like to happen?</label>
+<textarea id="want" name="want" rows="3"></textarea>
+</fieldset>
+
+<fieldset><legend>Your permission</legend>
+<label class="check"><input type="checkbox" name="consent_contact" required> <span>Yes, Exit Advocates may contact me by phone, email or text about what I have written here. * I can ask you to stop at any time.</span></label>
+<label class="check"><input type="checkbox" name="consent_share"> <span>Optional. Exit Advocates may share my account and documents with government agencies, regulators, lawmakers and attorneys working on timeshare consumer protection.</span></label>
+<label class="check"><input type="checkbox" name="consent_quote"> <span>Optional. Exit Advocates may quote my account publicly without my name.</span></label>
+<p class="hint">By sending this form you confirm that what you have written is true to the best of your knowledge, and you agree to our <a href="/terms">Terms and Conditions</a> and <a href="/privacy">Privacy Policy</a>. Exit Advocates is not a law firm, and sending this form does not make you a client.</p>
+</fieldset>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="form-msg" role="alert" aria-live="assertive"></div>
+<button class="btn" type="submit">Send my story</button>
+</form>
+<div id="thanks" hidden><h2>Thank you. We have your story.</h2>
+<p>Your reference is <strong id="case-id"></strong>. Please keep it.</p>
+<p>What happens next: John will read what you wrote and contact you, usually within two business days, at the phone number or email you gave. There is nothing you need to do until then, and you do not owe anything.</p>
+<p><a href="/how-it-works">Read how it works</a></p></div>
+</div></section>
+<script src="/assets/form.js" defer></script></main>
+
+<footer><div class="wrap">
+<p class="disc"><strong>Exit Advocates is not a law firm and does not give legal advice.</strong> We do not promise or guarantee that any timeshare contract will be cancelled, that any money will be refunded, or any other result. We are independent and are not affiliated with any timeshare company. You remain responsible for your contract and your payments unless the company you owe releases you in writing.</p>
+<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
+<p class="small">© 2026 Exit Advocates, Costa Mesa, California.</p>
+</div></footer>
+</body></html>
