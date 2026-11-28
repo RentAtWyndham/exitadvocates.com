@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.1 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.2 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -11,11 +11,13 @@
  *  - If more than 8% of a day's sends bounce, MODE is set to PAUSED and the owner is emailed.
  *
  * TABS (made by setup()):
- *  List     email | first_name | spoke_with_john (Yes/No) | status | sent_at | note
+ *  List     email | first_name | last_name | status | sent_at | note
  *  Suppress email | reason | date            (unsubscribed, bounced, or do-not-contact)
  *  Settings key | value
  *  Log      time | event | detail
  *
+ * loadFromMaster() fills List from a tab named "Master" (the imported owner CSV), then deletes that tab so no phone
+ * numbers or street addresses stay in this sheet.
  * RUN ORDER: setup() once -> fill Settings and List -> sendTest() -> John sets MODE = LIVE -> installTriggers().
  * Web app (Deploy > Web app, execute as Me, access Anyone) serves the unsubscribe link.
  */
@@ -25,16 +27,16 @@ var DEFAULTS = [["MODE", "DRYRUN"], ["DAILY_CAP", 1000], ["FROM_NAME", "John Ell
   ["POSTAL_ADDRESS", ""], ["SITE", "https://www.exitadvocates.com"], ["WEBAPP_URL", ""]];
 
 var BODY = [
-  "Hello {{first}},", "",
-  "{{spoke}}I hope you are well.", "",
-  "I have been in this business for 15 years, and in that time I have talked with thousands of Wyndham owners. I have heard the same story far too many times. Now I am ready to do what I believe is my life's mission: to bring justice to the owners who have been systematically lied to and duped by Wyndham.", "",
+  "{{greeting}}", "",
+  "We have spoken in the past, though it may have been many years ago. I hope you are well.", "",
+  "I am reaching out to let you know that I am still in the business. After more than 15 years, and conversations with thousands of Wyndham owners, I am well known in the timeshare community as an expert advocate for owners. I have heard the same story far too many times. Now I am ready to do what I believe is my life's mission: to bring justice to the owners who have been systematically lied to and duped by Wyndham.", "",
   "Too many people have lost their life savings, their retirements, their inheritances, and even worse. It has gone on for decades, and it is still going on. I want it to stop.", "",
   "I cannot do this without you.", "",
   "All I am asking is that you tell your story, in your own words: what you were told, what you signed because of it, and what happened afterward. One story is easy to dismiss. Thousands of them, side by side, are not.", "",
   "Tell your story here: {{site}}/tell-your-story", "",
   "If I was of help to you along the way, a few words about that would mean a great deal too: {{site}}/testimonial", "",
   "You have no obligation of any kind. There is no cost, and nothing is published without your written permission.", "",
-  "Best,", "John Ellis", "Exit Advocates", "{{address}}", "",
+  "Best,", "John Ellis", "Exit Advocates: {{site}}", "RentAtWyndham: https://www.rentatwyndham.com", "{{address}}", "",
   "P.S. Not every owner I talk with wants out. If you still use and enjoy your ownership and simply have points you cannot use, I can help with that too. My other company rents owners' unused points for them: https://www.rentatwyndham.com/rent-your-points", "",
   "To stop receiving email from me, click here: {{unsub}}"
 ].join("\n");
@@ -43,10 +45,17 @@ var BODY = [
 function validEmail(e) { return /^[^\s@,;<>]+@[^\s@,;<>]+\.[A-Za-z]{2,}$/.test(String(e || "").trim()); }
 function normEmail(e) { return String(e || "").trim().toLowerCase(); }
 function firstName(n) { n = String(n || "").trim().split(/\s+/)[0] || ""; return /^[A-Za-z][A-Za-z'.-]{0,30}$/.test(n) ? n.charAt(0).toUpperCase() + n.slice(1) : "there"; }
+// "ADAMS" or "adams" -> "Adams"; mixed case such as "McDonald" is left alone. Returns "" when there is no usable name.
+function familyName(n) {
+  n = String(n || "").trim().replace(/\s+/g, " ");
+  if (!/^[A-Za-z][A-Za-z'. -]{0,40}$/.test(n) || n.length < 2) return "";
+  if (n === n.toUpperCase() || n === n.toLowerCase()) n = n.toLowerCase().replace(/(^|[ '-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  return n;
+}
+function greeting(row) { var fam = familyName(row.last); return fam ? "Dear " + fam + " family," : "Hello,"; }
 function capForDay(dayIndex, dailyCap) { var c = dayIndex < RAMP.length ? RAMP[dayIndex] : dailyCap; return Math.max(0, Math.min(c, dailyCap)); }
 function renderBody(row, settings, unsubUrl) {
-  var spoke = /^y/i.test(String(row.spoke || "")) ? "We spoke some time ago about your Wyndham timeshare. " : "";
-  return BODY.replace("{{first}}", firstName(row.first)).replace("{{spoke}}", spoke).replace(/\{\{site\}\}/g, settings.SITE)
+  return BODY.replace("{{greeting}}", greeting(row)).replace(/\{\{site\}\}/g, settings.SITE)
     .replace("{{address}}", settings.POSTAL_ADDRESS).replace("{{unsub}}", unsubUrl);
 }
 // Chooses which rows to send: empty status, valid, not suppressed, not a duplicate; at most `cap`.
@@ -84,7 +93,7 @@ function emailFromToken_(t) { try { var e = Utilities.newBlob(Utilities.base64De
 function me_() { return Session.getEffectiveUser().getEmail(); }
 
 function setup() {
-  tab_("List", ["email", "first_name", "spoke_with_john", "status", "sent_at", "note"]);
+  tab_("List", ["email", "first_name", "last_name", "status", "sent_at", "note"]);
   tab_("Suppress", ["email", "reason", "date"]); tab_("Log", ["time", "event", "detail"]);
   var have = settings_(); DEFAULTS.forEach(function (d) { if (!(d[0] in have)) setSetting_(d[0], d[1]); });
   secret_(); log_("setup", "tabs and settings ready, running as " + me_());
@@ -99,7 +108,7 @@ function checkReady_(s) {
 // Sends ONE email to the account that runs the script, in any mode. Use it to read the real thing.
 function sendTest() {
   var s = settings_(), why = checkReady_(s); if (why) throw new Error(why);
-  var body = renderBody({ first: "John", spoke: "Yes" }, s, s.WEBAPP_URL + "?u=" + token_(me_()));
+  var body = renderBody({ first: "John", last: "Ellis" }, s, s.WEBAPP_URL + "?u=" + token_(me_()));
   GmailApp.sendEmail(me_(), "[TEST] " + s.SUBJECT, body, { name: s.FROM_NAME });
   log_("test", "sent to " + me_());
 }
@@ -119,7 +128,7 @@ function sendBatch() {
     var sentToday = Number(props.getProperty("SENT_" + today) || 0);
     var cap = Math.min(capForDay(dayIndex, Number(s.DAILY_CAP) || 0) - sentToday, 60, Math.max(0, MailApp.getRemainingDailyQuota() - 20));
     var sh = tab_("List", []), v = sh.getDataRange().getValues(), rows = [];
-    for (var i = 1; i < v.length; i++) rows.push({ email: v[i][0], first: v[i][1], spoke: v[i][2], status: v[i][3] });
+    for (var i = 1; i < v.length; i++) rows.push({ email: v[i][0], first: v[i][1], last: v[i][2], status: v[i][3] });
     var pick = pickRows(rows, suppressed_(), Math.max(0, cap));
     pick.skipped.forEach(function (k) { sh.getRange(k.i + 2, 4, 1, 3).setValues([["Skipped", new Date(), k.why]]); });
     if (cap <= 0 || !pick.picked.length) { log_("idle", "cap left " + cap + ", rows waiting " + pick.picked.length); return; }
@@ -135,6 +144,28 @@ function sendBatch() {
     }
     log_(mode === "LIVE" ? "sent" : "dryrun", (mode === "LIVE" ? n : pick.picked.length) + " rows, day " + (dayIndex + 1) + ", cap today " + capForDay(dayIndex, Number(s.DAILY_CAP) || 0));
   } finally { lock.releaseLock(); }
+}
+
+// Copies email, first_name and last_name from the tab "Master" into List, skipping blanks, bad addresses and
+// addresses already on List. Then deletes the Master tab. Sends nothing.
+function loadFromMaster() {
+  var ss = ss_(), m = ss.getSheetByName("Master"); if (!m) throw new Error('No tab named "Master". Import the owner CSV into a tab with that name first.');
+  var v = m.getDataRange().getValues(), h = v[0].map(function (x) { return String(x).trim().toLowerCase(); });
+  var ie = h.indexOf("email"), ifn = h.indexOf("first_name"), il = h.indexOf("last_name");
+  if (ie < 0 || il < 0) throw new Error("Master needs columns named email and last_name.");
+  var list = tab_("List", ["email", "first_name", "last_name", "status", "sent_at", "note"]), have = {}, cur = list.getDataRange().getValues();
+  for (var i = 1; i < cur.length; i++) have[normEmail(cur[i][0])] = true;
+  var add = [], bad = 0, dup = 0;
+  for (var r = 1; r < v.length; r++) {
+    var e = normEmail(v[r][ie]); if (!e) continue;
+    if (!validEmail(e)) { bad++; continue; }
+    if (have[e]) { dup++; continue; }
+    have[e] = true; add.push([e, ifn < 0 ? "" : String(v[r][ifn]).trim(), String(v[r][il]).trim()]);
+  }
+  if (add.length) list.getRange(list.getLastRow() + 1, 1, add.length, 3).setValues(add);
+  ss.deleteSheet(m);
+  var line = add.length + " added, " + dup + " duplicates skipped, " + bad + " bad addresses skipped; Master tab deleted";
+  log_("loadFromMaster", line); return line;
 }
 
 // Reads bounce notices, marks those rows Bounced, suppresses the address, and pauses if too many bounce.

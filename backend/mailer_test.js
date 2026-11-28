@@ -18,20 +18,20 @@ ok('ramp day 6 = cap', ctx.capForDay(5, 1000) === 1000);
 ok('ramp never exceeds a small cap', ctx.capForDay(3, 120) === 120);
 
 const settings = { SITE: 'https://www.exitadvocates.com', POSTAL_ADDRESS: '1 Main St, Town, CA 90000' };
-const b1 = ctx.renderBody({ first: 'Ann', spoke: 'Yes' }, settings, 'https://x/exec?u=T');
-ok('greeting', b1.startsWith('Hello Ann,'));
-ok('spoke line present', b1.includes('We spoke some time ago about your Wyndham timeshare. I hope you are well.'));
+const b1 = ctx.renderBody({ first: 'Ann', last: 'ADAMS' }, settings, 'https://x/exec?u=T');
+ok('greeting', b1.startsWith('Dear Adams family,'));
+ok('opening line', b1.includes('We have spoken in the past, though it may have been many years ago. I hope you are well.') && b1.includes('expert advocate for owners'));
 ok('story link', b1.includes('https://www.exitadvocates.com/tell-your-story'));
 ok('testimonial link', b1.includes('https://www.exitadvocates.com/testimonial'));
 ok('address', b1.includes('1 Main St, Town, CA 90000'));
 ok('unsubscribe link', b1.includes('https://x/exec?u=T'));
 ok('no placeholders left', !/\{\{/.test(b1));
 ok('ends with unsubscribe', b1.trim().endsWith('https://x/exec?u=T'));
-ok('signoff', b1.includes('\nBest,\nJohn Ellis\nExit Advocates\n'));
-ok('P.S. cross-offer present, after the signature', b1.indexOf('P.S. Not every owner') > b1.indexOf('Exit Advocates\n1 Main St') && b1.includes('https://www.rentatwyndham.com/rent-your-points'));
-const b2 = ctx.renderBody({ first: '', spoke: 'No' }, settings, 'u');
-ok('no spoke line for strangers', !b2.includes('We spoke') && b2.includes('\nI hope you are well.'));
-ok('fallback greeting', b2.startsWith('Hello there,'));
+ok('signoff with both sites', b1.includes('\nBest,\nJohn Ellis\nExit Advocates: https://www.exitadvocates.com\nRentAtWyndham: https://www.rentatwyndham.com\n1 Main St'));
+ok('P.S. cross-offer present, after the signature', b1.indexOf('P.S. Not every owner') > b1.indexOf('1 Main St') && b1.includes('https://www.rentatwyndham.com/rent-your-points'));
+const b2 = ctx.renderBody({ first: '', last: '' }, settings, 'u');
+ok('family names', ctx.familyName('mcdonald') === 'Mcdonald' && ctx.familyName('McDonald') === 'McDonald' && ctx.familyName("O'BRIEN") === "O'Brien" && ctx.familyName('SMITH-JONES') === 'Smith-Jones' && ctx.familyName('x') === '' && ctx.familyName('12 Main') === '');
+ok('fallback greeting', b2.startsWith('Hello,\n'));
 ok('no guarantee words', !/guarantee|refund|cancel/i.test(b1));
 
 const rows = [
