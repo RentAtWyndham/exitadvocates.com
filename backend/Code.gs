@@ -1,60 +1,89 @@
 /**
- * Exit Advocates intake v1.1 - Apps Script web app, bound to the private Google Sheet "EA Intake".
- * Line: EA. Receives the website form (assets/form.js). For each story it:
- *   1. writes one row with a Case ID (EA-0001, EA-0002 ...),
- *   2. makes a private Drive folder for the case inside the folder "EA Cases",
- *   3. emails the sheet owner, and posts a phone alert through ntfy (Case ID and state only),
- *   4. sends the owner one fixed acknowledgement email, if they gave an email address.
+ * Exit Advocates intake v1.2 - Apps Script web app, bound to the private Google Sheet "EA Intake".
+ * Line: EA. Receives the website forms (assets/form.js). Three paths, told apart by the "path" field:
+ *   Owner       - owners and people who attended a sales presentation (name and a way to reach them required)
+ *   Insider     - current or former sales staff; may be anonymous (no name or contact required)
+ *   Testimonial - a few words about working with John
+ * For each report it: writes one row with a Case ID (EA-0001 ...), makes a private Drive folder for the case
+ * inside "EA Cases", emails the sheet owner, posts a phone alert through ntfy (Case ID, path and state only),
+ * and sends one fixed acknowledgement email if an email address was given.
+ * dailyCheck() runs once a day: is the site up, is the form up, is any report waiting more than 24 hours.
+ * It always posts one line, so silence means the check itself is broken.
+ *
  * Script property NTFY_TOPIC = the ntfy topic name (never put it in the repo). No property = no phone alert.
- * The acknowledgement is NOT sent when this script runs under a rentatwyndham.com account, so that no
- * Exit Advocates email ever comes from the rental business address.
- * Deploy: Deploy > New deployment > Web app, Execute as "Me", access "Anyone".
+ * The acknowledgement is NOT sent when this script runs under a rentatwyndham.com account.
+ * Deploy: Deploy > Manage deployments > edit > New version (keeps the same /exec URL). Run installDailyCheck() once.
  */
-var FIELDS = ["name","relationship","phone","email","state","best_time","company","location","purchase_date","age_at_sale",
-  "salesperson","amount_paid","loan_balance","maintenance_fee","what_told","documents","want",
-  "consent_contact","consent_share","consent_quote","page","sent_at"];
-var HEADER = ["Case ID","Received (PT)"].concat(FIELDS).concat(["Status","Notes","Case folder","Ack sent",
-  "Story draft link","Story consent signed (date)","Story page URL"]);
+var VERSION = "1.2";
+var SITE = "https://www.exitadvocates.com";
+var FIELDS = ["path","name","relationship","phone","email","state","best_time","company","location","event_type","purchase_date",
+  "age_at_sale","salesperson","manager","ownership_level","amount_paid","amount_financed","loan_balance","maintenance_fee",
+  "what_told","contract_says","documents","witnesses","complained_to_company","filed_with_regulator","want",
+  "role","years_worked","still_employed","training",
+  "consent_contact","consent_share","consent_attorney","consent_quote","page","sent_at"];
+var HEADER = ["Case ID","Received (PT)"].concat(FIELDS).concat(["Status","Notes","Case folder","Ack sent","Practice tags",
+  "Follow-up by","Story draft link","Story consent signed (date)","Story page URL"]);
+var TAGS = ["Resale value claim","Rent it to cover the fees claim","Investment or appreciation claim","Fake urgency / today only",
+  "Upgrade to fix a problem","Upgrade to lower or stop fees","Maintenance fees misstated","Buyback or trade-in promise",
+  "Rescission period hidden or discouraged","Availability / booking misrepresented","Credit card opened at the table",
+  "Paperwork rushed or not explained","Elderly or impaired buyer","Told to initial without reading","Owner update that was a sales pitch",
+  "Promise not in the contract"];
 
+// ---------- pure helpers (covered by backend/code_test.js) ----------
+// Text only, capped, and never a formula.
+function clean(v) { v = String(v == null ? "" : v).trim().slice(0, 5000); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+function pathOf(d) { var p = clean(d.path) || (clean(d.relationship) === "Testimonial" ? "Testimonial" : "Owner"); return /^insider$/i.test(p) ? "Insider" : /^testimonial$/i.test(p) ? "Testimonial" : "Owner"; }
+// Returns "" when the report can be saved, or the reason it cannot.
+function problem(d) {
+  var path = pathOf(d);
+  if (clean(d.what_told).length < 20) return "the main account is missing or too short";
+  if (path === "Insider") return "";
+  if (!clean(d.name)) return "name is missing";
+  if (!clean(d.phone) && !clean(d.email)) return "no phone or email";
+  if (d.consent_contact !== "Yes") return "permission to contact is missing";
+  return "";
+}
+// Puts a report into the order of whatever header the sheet has, so old sheets keep working.
+function rowFor(header, values) { return header.map(function (h) { return h in values ? values[h] : ""; }); }
+function missingColumns(header) { return HEADER.filter(function (h) { return header.indexOf(h) < 0; }); }
+function ageHours(received, now) {
+  var t = Object.prototype.toString.call(received) === "[object Date]" ? received.getTime() : Date.parse(String(received).replace(" ", "T"));
+  return isNaN(t) ? 0 : (now.getTime() - t) / 36e5;
+}
+
+// ---------- web app ----------
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     var d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     if (d.website) return out({ ok: true, case_id: "EA-0000" });            // honeypot: pretend success, save nothing
-    var name = clean(d.name), told = clean(d.what_told), email = clean(d.email);
-    if (!name || told.length < 20 || (!clean(d.phone) && !email) || d.consent_contact !== "Yes")
-      return out({ ok: false, error: "missing required fields" });
+    var why = problem(d); if (why) return out({ ok: false, error: "missing required fields" });
+    var path = pathOf(d), email = clean(d.email), name = clean(d.name) || (path === "Insider" ? "Anonymous" : "");
     lock.waitLock(20000);
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sh = ss.getSheetByName("Intake") || ss.insertSheet("Intake");
-    if (sh.getLastRow() === 0) { sh.appendRow(HEADER); sh.setFrozenRows(1); }
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = sheet_(ss), header = header_(sh);
     var id = "EA-" + ("0000" + sh.getLastRow()).slice(-4);                    // row 2 is EA-0001
-    var now = Utilities.formatDate(new Date(), "America/Los_Angeles", "yyyy-MM-dd HH:mm");
-    sh.appendRow([id, now].concat(FIELDS.map(function (k) { return clean(d[k]); })).concat(["New", ""]));
+    var now = new Date(), stamp = Utilities.formatDate(now, "America/Los_Angeles", "yyyy-MM-dd HH:mm");
+    var v = { "Case ID": id, "Received (PT)": stamp, "Status": "New",
+      "Follow-up by": Utilities.formatDate(new Date(now.getTime() + 24 * 36e5), "America/Los_Angeles", "yyyy-MM-dd HH:mm") };
+    FIELDS.forEach(function (k) { v[k] = clean(d[k]); }); v.path = path; v.name = name;
+    sh.appendRow(rowFor(header, v));
     var row = sh.getLastRow();
     lock.releaseLock();
     // The row is saved. Nothing below may fail the request.
-    step(function () { sh.getRange(row, HEADER.indexOf("Case folder") + 1).setValue(caseFolder(id).getUrl()); });
-    var me = Session.getEffectiveUser().getEmail();
-    step(function () {
-      MailApp.sendEmail(me, "EA intake " + id + " - " + (clean(d.state) || "state not given"),
-        "A new story was submitted on exitadvocates.com.\n\nCase " + id + "\nReceived " + now + " PT\n\nOpen the sheet: " + ss.getUrl());
-    });
-    step(function () {
-      var topic = PropertiesService.getScriptProperties().getProperty("NTFY_TOPIC");
-      if (topic) UrlFetchApp.fetch("https://ntfy.sh/" + encodeURIComponent(topic), { method: "post",
-        headers: { Title: "Exit Advocates - new story" }, payload: id + " - " + (clean(d.state) || "state not given"), muteHttpExceptions: true });
-    });
+    step(function () { sh.getRange(row, header.indexOf("Case folder") + 1).setValue(caseFolder(id).getUrl()); });
+    var me = Session.getEffectiveUser().getEmail(), label = id + " - " + path + " - " + (clean(d.state) || "state not given");
+    step(function () { MailApp.sendEmail(me, "EA intake " + label, "A new report was submitted on exitadvocates.com.\n\nCase " + id + " (" + path + ")\nReceived " + stamp + " PT\n\nOpen the sheet: " + ss.getUrl()); });
+    step(function () { notify_("Exit Advocates - new report", label); });
     step(function () {
       if (!email || !/^\S+@\S+\.\S+$/.test(email) || /rentatwyndham/i.test(me)) return;
-      MailApp.sendEmail({ to: email, name: "Exit Advocates", subject: "We received your story - reference " + id,
-        body: "Hello " + name.split(" ")[0] + ",\n\nThank you for telling us what happened. Your reference is " + id + ". Please keep it.\n\n" +
+      MailApp.sendEmail({ to: email, name: "Exit Advocates", subject: "We received your report - reference " + id,
+        body: "Hello" + (name && name !== "Anonymous" ? " " + name.split(" ")[0] : "") + ",\n\nThank you for telling us what happened. Your reference is " + id + ". Please keep it.\n\n" +
           "John Ellis will read what you wrote and contact you, usually within two business days, at the phone number or email you gave. " +
           "There is nothing you need to do until then, and you do not owe anything.\n\n" +
           "Please do not send documents yet. We will ask for them when we talk.\n\n" +
           "Exit Advocates is not a law firm and does not give legal advice. We do not promise or guarantee any result.\n\n" +
-          "John Ellis\nExit Advocates\nhttps://www.exitadvocates.com" });
-      sh.getRange(row, HEADER.indexOf("Ack sent") + 1).setValue(now);
+          "John Ellis\nExit Advocates\n" + SITE });
+      sh.getRange(row, header.indexOf("Ack sent") + 1).setValue(stamp);
     });
     return out({ ok: true, case_id: id });
   } catch (err) {
@@ -63,8 +92,23 @@ function doPost(e) {
     return out({ ok: false, error: "server error" });
   }
 }
-function doGet() { return out({ ok: true, service: "ea-intake", version: "1.1" }); }
+function doGet() { return out({ ok: true, service: "ea-intake", version: VERSION }); }
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function step(fn) { try { fn(); } catch (err) { console.error(err); } }
+
+function sheet_(ss) { var sh = ss.getSheetByName("Intake") || ss.insertSheet("Intake"); if (sh.getLastRow() === 0) { sh.appendRow(HEADER); sh.setFrozenRows(1); } return sh; }
+// Reads the header and adds any column this version needs that the sheet does not have yet.
+function header_(sh) {
+  var header = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(String), add = missingColumns(header);
+  if (add.length) { sh.getRange(1, header.length + 1, 1, add.length).setValues([add]); header = header.concat(add); }
+  return header;
+}
+function notify_(title, text, urgent) {
+  var topic = PropertiesService.getScriptProperties().getProperty("NTFY_TOPIC"); if (!topic) return false;
+  var h = { Title: title }; if (urgent) h.Priority = "high";
+  UrlFetchApp.fetch("https://ntfy.sh/" + encodeURIComponent(topic), { method: "post", headers: h, payload: text, muteHttpExceptions: true });
+  return true;
+}
 // One private folder per case, inside "EA Cases" (made on first use; its id is remembered in a script property).
 function caseFolder(id) {
   var props = PropertiesService.getScriptProperties(), parent = null, pid = props.getProperty("CASES_FOLDER_ID");
@@ -72,8 +116,34 @@ function caseFolder(id) {
   if (!parent) { parent = DriveApp.createFolder("EA Cases"); props.setProperty("CASES_FOLDER_ID", parent.getId()); }
   return parent.createFolder(id);
 }
+
+// ---------- daily check ----------
+function dailyCheck() {
+  var bad = [], ss = SpreadsheetApp.getActiveSpreadsheet(), sh = sheet_(ss), header = header_(sh), now = new Date();
+  [["site", SITE + "/"], ["owner form", SITE + "/tell-your-story"], ["insider form", SITE + "/insider-report"]].forEach(function (p) {
+    try { var r = UrlFetchApp.fetch(p[1], { muteHttpExceptions: true, followRedirects: true }); if (r.getResponseCode() !== 200 || r.getContentText().indexOf("Exit Advocates") < 0) bad.push(p[0] + " returned " + r.getResponseCode()); }
+    catch (err) { bad.push(p[0] + " could not be reached"); }
+  });
+  var v = sh.getDataRange().getValues(), iS = header.indexOf("Status"), iR = header.indexOf("Received (PT)"), iId = header.indexOf("Case ID"), waiting = [], fresh = 0;
+  for (var i = 1; i < v.length; i++) {
+    var age = ageHours(v[i][iR], now);
+    if (age > 0 && age <= 24 && v[i][iS] !== "TEST") fresh++;
+    if (v[i][iS] === "New" && age > 24) waiting.push(v[i][iId]);
+  }
+  if (waiting.length) bad.push(waiting.length + " report(s) waiting more than 24 hours: " + waiting.slice(0, 10).join(", "));
+  var line = bad.length ? "PROBLEM - " + bad.join("; ") : "OK - site up, forms up, nothing waiting over 24 hours. New in the last 24 hours: " + fresh + ".";
+  var sent = false; try { sent = notify_("Exit Advocates daily check", line, bad.length > 0); } catch (err) { sent = false; }
+  if (bad.length || !sent) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "EA daily check - " + (bad.length ? "PROBLEM" : "OK (phone alert not sent)"), line + "\n\n" + ss.getUrl());
+  return line;
+}
+// Run once from the editor. Sets the daily check for about 8 AM Pacific and makes the Tags tab.
+function installDailyCheck() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "dailyCheck") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("dailyCheck").timeBased().atHour(8).everyDays(1).inTimezone("America/Los_Angeles").create();
+  var ss = SpreadsheetApp.getActiveSpreadsheet(); header_(sheet_(ss));
+  var t = ss.getSheetByName("Tags") || ss.insertSheet("Tags");
+  if (t.getLastRow() === 0) { t.appendRow(["Practice tags - copy the ones that fit into the 'Practice tags' column, separated by semicolons"]); TAGS.forEach(function (x) { t.appendRow([x]); }); }
+  return dailyCheck();
+}
 // Run this once from the editor (Run > authorize) so every permission is granted before the first real story.
 function authorize() { caseFolder("EA-SETUP-TEST").setTrashed(true); MailApp.getRemainingDailyQuota(); UrlFetchApp.fetch("https://ntfy.sh/", { muteHttpExceptions: true }); SpreadsheetApp.getActiveSpreadsheet(); return "ok"; }
-// Text only, capped, and never a formula.
-function clean(v) { v = String(v == null ? "" : v).trim().slice(0, 5000); return /^[=+\-@]/.test(v) ? "'" + v : v; }
-function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

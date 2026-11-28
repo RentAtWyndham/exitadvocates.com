@@ -9,7 +9,7 @@ EFFECTIVE = "November 27, 2026"
 CONTACT_EMAIL = ""   # set when the mailbox is confirmed, e.g. "help@exitadvocates.com"
 PHONE = ""           # set when John picks the public number
 
-NAV = [("/", "Home"), ("/how-it-works", "How it works"), ("/stories", "Stories"), ("/about", "About"), ("/tell-your-story", "Tell us what happened")]
+NAV = [("/", "Home"), ("/how-it-works", "How it works"), ("/whistleblowers-and-complaints", "Whistle Blowers and Complaints"), ("/stories", "Stories"), ("/about", "About"), ("/tell-your-story", "Tell us what happened")]
 
 def contact_line():
     # assets/site.js adds the email and phone here once they are set in that file.
@@ -35,9 +35,9 @@ def page(slug, title, desc, body, cta=True, noindex=False, ld=None):
 {band}
 <footer><div class="wrap">
 <p class="disc"><strong>Exit Advocates is not a law firm and does not give legal advice.</strong> We do not promise or guarantee that any timeshare contract will be cancelled, that any money will be refunded, or any other result. We are independent and are not affiliated with any timeshare company. You remain responsible for your contract and your payments unless the company you owe releases you in writing.</p>
-<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/public-record">The public record</a> · <a href="/wyndham-timeshare-complaints">File a complaint</a> · <a href="/timeshare-sales-whistleblowers">For sales employees</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
+<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/public-record">The public record</a> · <a href="/whistleblowers-and-complaints">Whistle Blowers and Complaints</a> · <a href="/wyndham-timeshare-complaints">File a complaint</a> · <a href="/timeshare-sales-whistleblowers">For sales employees</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
 <p class="foot-contact">Exit Advocates · 770 Mays Blvd #4459, Incline Village, NV 89450 · <a href="tel:+19493578970">949.357.8970</a> · <a href="mailto:exitadvocates@gmail.com">exitadvocates@gmail.com</a></p>
-<p class="small">© {datetime.date.today().year} Exit Advocates, a business of Ellisius, Inc.</p>
+<p class="small">© {datetime.date.today().year} Exit Advocates</p>
 </div></footer>
 <script src="/assets/site.js" defer></script>
 </body></html>'''
@@ -49,7 +49,7 @@ page("index", "Exit Advocates - Timeshare owner complaints, stories and the publ
 '''<section class="hero"><div class="wrap hero-grid"><div>
 <h1>Were you told something that was not true when you bought your timeshare?</h1>
 <p class="lead">You are not alone, and you are not foolish. We help owners who were misled put what happened into a clear, factual complaint, in their own words, addressed to the people at the top of the company.</p>
-<p><a class="btn" href="/tell-your-story">Tell us what happened</a> <a class="btn ghost" href="/how-it-works">How it works</a></p>
+<p><a class="btn" href="/whistleblowers-and-complaints">Whistle Blowers and Complaints</a> <a class="btn ghost" href="/how-it-works">How it works</a></p>
 <p class="note">No charge to tell us your story. No pressure. No promises we cannot keep.</p>
 </div><img class="hero-img" src="/assets/img/couple-swing.jpg" width="1000" height="678" alt="An older couple smiling at each other beside a garden swing"></div></section>
 
@@ -160,6 +160,7 @@ page("tell-your-story", "Tell us what happened - Exit Advocates",
 <p class="lead">Take your time. Answer what you can and leave the rest. Only the fields marked * are required.</p></div></section>
 <section><div class="wrap narrow">
 <form id="intake" novalidate>
+<input type="hidden" name="path" value="Owner">
 <fieldset><legend>About you</legend>
 <label for="name">Your name *</label><input id="name" name="name" autocomplete="name" required>
 <label for="relationship">Are you the owner?</label>
@@ -180,6 +181,19 @@ page("tell-your-story", "Tell us what happened - Exit Advocates",
 <div class="row"><div><label for="amount_paid">About how much have you paid?</label><input id="amount_paid" name="amount_paid"></div>
 <div><label for="loan_balance">Loan balance still owed, if any</label><input id="loan_balance" name="loan_balance"></div></div>
 <label for="maintenance_fee">Yearly maintenance fee</label><input id="maintenance_fee" name="maintenance_fee">
+<details class="more"><summary>More detail, if you have it (optional)</summary>
+<label for="event_type">What kind of meeting was it?</label>
+<select id="event_type" name="event_type"><option value="">Choose</option><option>First purchase after a sales tour</option><option>An "owner update" or owner meeting</option><option>An upgrade or add-on purchase</option><option>A phone or online sale</option><option>Other</option></select>
+<div class="row"><div><label for="manager">Manager or closer's name, if known</label><input id="manager" name="manager"></div>
+<div><label for="ownership_level">Points or ownership level (for example, VIP level)</label><input id="ownership_level" name="ownership_level"></div></div>
+<label for="amount_financed">Amount financed at the sale, if any</label><input id="amount_financed" name="amount_financed">
+<label for="contract_says">What does the contract or paperwork actually say about what you were told?</label>
+<textarea id="contract_says" name="contract_says" rows="3"></textarea>
+<label for="witnesses">Was anyone with you who heard it?</label><input id="witnesses" name="witnesses" placeholder="For example: my husband, my daughter">
+<label for="complained_to_company">Have you complained to the company? What happened?</label>
+<textarea id="complained_to_company" name="complained_to_company" rows="2"></textarea>
+<label for="filed_with_regulator">Have you filed with a government agency? Which one?</label><input id="filed_with_regulator" name="filed_with_regulator">
+</details>
 </fieldset>
 
 <fieldset><legend>What happened</legend>
@@ -195,7 +209,8 @@ page("tell-your-story", "Tell us what happened - Exit Advocates",
 
 <fieldset><legend>Your permission</legend>
 <label class="check"><input type="checkbox" name="consent_contact" required> <span>Yes, Exit Advocates may contact me by phone, email or text about what I have written here. * I can ask you to stop at any time.</span></label>
-<label class="check"><input type="checkbox" name="consent_share"> <span>Optional. Exit Advocates may share my account and documents with government agencies, regulators, lawmakers and attorneys working on timeshare consumer protection.</span></label>
+<label class="check"><input type="checkbox" name="consent_share"> <span>Optional. Exit Advocates may share my account and documents with government agencies and regulators, such as the FTC, the CFPB, state attorneys general and state timeshare regulators, and with lawmakers.</span></label>
+<label class="check"><input type="checkbox" name="consent_attorney"> <span>Optional. Exit Advocates may share my account and documents with an attorney working on timeshare consumer protection.</span></label>
 <label class="check"><input type="checkbox" name="consent_quote"> <span>Optional. Exit Advocates may quote my account publicly without my name.</span></label>
 <p class="hint">By sending this form you confirm that what you have written is true to the best of your knowledge, and you agree to our <a href="/terms">Terms and Conditions</a> and <a href="/privacy">Privacy Policy</a>. Exit Advocates is not a law firm, and sending this form does not make you a client.</p>
 </fieldset>
@@ -426,6 +441,94 @@ page("testimonial", "Share a few words - Exit Advocates",
 FAQ_HTML = '<h3>Can Exit Advocates cancel my Wyndham timeshare contract?</h3><p>No one can honestly promise that. Exit Advocates is not a law firm and does not promise or guarantee that any contract will be cancelled or any money refunded. We help owners who were misled put what happened into a clear written complaint in their own words. The company decides how to respond.</p><h3>Does it cost anything to file a complaint with a government agency?</h3><p>No. Filing a complaint with your state attorney general, the Federal Trade Commission or the Consumer Financial Protection Bureau is free, and you can do it yourself.</p><h3>Should I stop paying while my complaint is pending?</h3><p>We do not advise anyone to stop paying. You remain responsible for your contract, loan and maintenance fees unless the company releases you in writing, and stopping payments can lead to collections, credit damage and foreclosure. Speak with an attorney licensed in your state before making that decision.</p><h3>I just signed. Can I still cancel?</h3><p>Timeshare purchases come with a short cancellation period set by state law, and the deadline and the exact method are written in your contract. It is usually only a few days. If you may still be inside it, read that section of your contract today and follow its instructions exactly, in writing.</p><h3>Will my complaint be public?</h3><p>It depends on the agency. Some publish complaints or release them on request, and some keep them confidential. Ask the agency before you file if that matters to you.</p>'
 FAQ_LD = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': 'Can Exit Advocates cancel my Wyndham timeshare contract?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'No one can honestly promise that. Exit Advocates is not a law firm and does not promise or guarantee that any contract will be cancelled or any money refunded. We help owners who were misled put what happened into a clear written complaint in their own words. The company decides how to respond.'}}, {'@type': 'Question', 'name': 'Does it cost anything to file a complaint with a government agency?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'No. Filing a complaint with your state attorney general, the Federal Trade Commission or the Consumer Financial Protection Bureau is free, and you can do it yourself.'}}, {'@type': 'Question', 'name': 'Should I stop paying while my complaint is pending?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'We do not advise anyone to stop paying. You remain responsible for your contract, loan and maintenance fees unless the company releases you in writing, and stopping payments can lead to collections, credit damage and foreclosure. Speak with an attorney licensed in your state before making that decision.'}}, {'@type': 'Question', 'name': 'I just signed. Can I still cancel?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'Timeshare purchases come with a short cancellation period set by state law, and the deadline and the exact method are written in your contract. It is usually only a few days. If you may still be inside it, read that section of your contract today and follow its instructions exactly, in writing.'}}, {'@type': 'Question', 'name': 'Will my complaint be public?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'It depends on the agency. Some publish complaints or release them on request, and some keep them confidential. Ask the agency before you file if that matters to you.'}}]}
 
+
+# ---------------------------------------------------------------- Whistle Blowers and Complaints hub
+page("whistleblowers-and-complaints", "Whistle Blowers and Complaints - Wyndham timeshare sales - Exit Advocates",
+ "Report what happened in a Wyndham or other timeshare sales presentation. Owners and buyers can file a detailed complaint. Current and former sales staff can report what they saw, with or without their name.",
+'''<section class="hero slim"><div class="wrap"><h1>Whistle Blowers and Complaints</h1>
+<p class="lead">Two ways to put what you know on the record. Choose the one that fits you.</p></div></section>
+<section><div class="wrap"><div class="cards two">
+<div class="card"><h3>I am an owner, or I attended a sales presentation</h3>
+<p>Tell us what you were told, what you signed because of it, and what happened afterward. It takes about ten minutes, and there is no charge.</p>
+<p><a class="btn" href="/tell-your-story">File my complaint</a></p></div>
+<div class="card"><h3>I work, or used to work, in timeshare sales</h3>
+<p>Tell us how the presentation is run and what you saw happen to buyers. You may give your name or leave it out.</p>
+<p><a class="btn" href="/insider-report">Make an insider report</a></p></div>
+</div></div></section>
+<section class="alt"><div class="wrap narrow">
+<h2>What happens to your report</h2>
+<ul class="ticks">
+<li>It goes to a private record that only Exit Advocates can see. It is not posted on this site.</li>
+<li>John Ellis reads it and, if you asked to be contacted, gets back to you, usually within two business days.</li>
+<li>Nothing is shared with a regulator, an attorney or anyone else unless you tick the box that allows it.</li>
+<li>Nothing is published unless you later read it and agree in writing.</li>
+</ul>
+<h2>What we cannot promise</h2>
+<ul class="crosses">
+<li>We are not a law firm and cannot give legal advice.</li>
+<li>We do not promise that any contract will be cancelled or any money returned.</li>
+<li>If a court orders us to hand over records, we may have to comply. Read the insider page before you decide what to include.</li>
+</ul>
+<p class="note">You can also file directly with government agencies, free of charge. See <a href="/wyndham-timeshare-complaints">where to file a complaint</a> and <a href="/public-record">the public record</a>.</p>
+</div></section>''', cta=False)
+
+# ---------------------------------------------------------------- Insider report (may be anonymous)
+page("insider-report", "Insider report for timeshare sales staff - Exit Advocates",
+ "Current and former timeshare sales employees can report what they were trained to say and what they saw, with or without their name.",
+'''<section class="hero slim"><div class="wrap"><h1>Insider report</h1>
+<p class="lead">For people who work, or used to work, in timeshare sales, marketing or contracts. You do not have to give your name.</p></div></section>
+<section><div class="wrap narrow">
+<div class="card warn"><h3>Before you start</h3>
+<ul>
+<li><strong>Tell us what you personally saw and heard.</strong> Please do not send company documents, customer records or recordings, and do not paste them in. If you signed a confidentiality agreement, speak with an employment or whistleblower attorney before sharing anything covered by it.</li>
+<li><strong>How your identity is protected:</strong> this form does not ask for your name, we do not put insider reports on the website, and we do not share one with anyone unless you tick a box below.</li>
+<li><strong>What we cannot guarantee:</strong> we are not a law firm, so what you tell us is not legally privileged. If a court orders us to hand over records, we may have to. If that risk matters to you, leave out your name and any detail that would identify you, and do not use a work computer, work phone or work email.</li>
+</ul></div>
+<form id="intake" novalidate data-anon="1" data-told-msg="Please describe, in a few sentences, what you saw or were trained to do." data-button="Send my report">
+<input type="hidden" name="path" value="Insider"><input type="hidden" name="relationship" value="I worked in timeshare sales">
+<fieldset><legend>Your work</legend>
+<div class="row"><div><label for="company">Company</label><input id="company" name="company"></div>
+<div><label for="location">Sales center or resort</label><input id="location" name="location"></div></div>
+<div class="row"><div><label for="role">Your role</label><input id="role" name="role" placeholder="For example: sales rep, closer, manager, contracts"></div>
+<div><label for="years_worked">When you worked there</label><input id="years_worked" name="years_worked" placeholder="For example: 2019 to 2023"></div></div>
+<label for="still_employed">Do you still work there?</label>
+<select id="still_employed" name="still_employed"><option value="">Prefer not to say</option><option>Yes</option><option>No</option></select>
+</fieldset>
+<fieldset><legend>What you saw</legend>
+<label for="training">How were you trained to present or sell? What were you told to say, or not to say?</label>
+<textarea id="training" name="training" rows="5"></textarea>
+<label for="what_told">What did you personally see happen to buyers? *</label>
+<textarea id="what_told" name="what_told" rows="7" required></textarea>
+<p class="hint">Dates, places and what was said matter most. Leave out customers' names.</p>
+<label for="manager">Names of managers or trainers involved, if you choose to give them</label><input id="manager" name="manager">
+<label for="complained_to_company">Did you or anyone else object inside the company? What happened?</label>
+<textarea id="complained_to_company" name="complained_to_company" rows="3"></textarea>
+<label for="filed_with_regulator">Have you reported this to a government agency? Which one?</label><input id="filed_with_regulator" name="filed_with_regulator">
+</fieldset>
+<fieldset><legend>Reaching you (optional)</legend>
+<p class="hint">Leave all of this empty to stay anonymous. If you do, we cannot ask you follow-up questions.</p>
+<label for="name">Name, or a name we can call you</label><input id="name" name="name">
+<div class="row"><div><label for="email">Personal email</label><input id="email" name="email" type="email"></div>
+<div><label for="phone">Personal phone</label><input id="phone" name="phone" type="tel"></div></div>
+<label for="state">State you live in</label><input id="state" name="state">
+</fieldset>
+<fieldset><legend>Your permission</legend>
+<label class="check"><input type="checkbox" name="consent_contact"> <span>Exit Advocates may contact me at the email or phone I gave above.</span></label>
+<label class="check"><input type="checkbox" name="consent_share"> <span>Optional. Exit Advocates may share this report with government agencies and regulators, such as the FTC, the SEC, state attorneys general and state timeshare regulators.</span></label>
+<label class="check"><input type="checkbox" name="consent_attorney"> <span>Optional. Exit Advocates may share this report with an attorney working on timeshare consumer protection.</span></label>
+<label class="check"><input type="checkbox" name="consent_quote"> <span>Optional. Exit Advocates may quote this report publicly without my name or anything that identifies me.</span></label>
+<p class="hint">By sending this you confirm it is true to the best of your knowledge, and you agree to our <a href="/terms">Terms and Conditions</a> and <a href="/privacy">Privacy Policy</a>.</p>
+</fieldset>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="form-msg" role="alert" aria-live="assertive"></div>
+<button class="btn" type="submit">Send my report</button>
+</form>
+<div id="thanks" hidden><h2>Thank you. Your report is saved.</h2>
+<p>Your reference is <strong id="case-id"></strong>. Write it down: if you stayed anonymous, it is the only way to add to this report later.</p>
+<p>If you gave a way to reach you and ticked the first box, John will contact you, usually within two business days. Official whistleblower channels are listed on <a href="/timeshare-sales-whistleblowers">the page for sales employees</a>.</p></div>
+</div></section>
+<script src="/assets/form.js" defer></script>''', cta=False)
+
 # ---------------------------------------------------------------- Complaints guide
 page("wyndham-timeshare-complaints", "Wyndham timeshare complaints: where to file one and what is on the record - Exit Advocates",
  "How and where to file a complaint about a Wyndham timeshare sale, what to put in it, and the court verdicts and attorney general actions already on the public record.",
@@ -483,7 +586,7 @@ page("timeshare-sales-whistleblowers", "For current and former timeshare sales e
 <h2>It has been done before</h2>
 <p>In 2016 a San Francisco jury awarded $20 million to a Wyndham salesperson who said she was fired after reporting sales to elderly buyers. The company said it disagreed with the verdict. The summary and source are on <a href="/public-record">the public record</a>.</p>
 <h2>Talk to us</h2>
-<p>Use <a href="/tell-your-story">the form</a> and choose "I worked in timeshare sales". We will not publish or share your account, or your name, without your written permission.</p>
+<p>Use the <a href="/insider-report">insider report form</a>. You may leave your name out. We will not publish or share your report without your permission.</p>
 </div></section>''')
 
 page("404", "Page not found - Exit Advocates", "Page not found.",
@@ -496,7 +599,7 @@ OLD = {"home": "/", "services": "/how-it-works", "about-us": "/about", "contact"
 for old, new in OLD.items():
     (ROOT / f"{old}.html").write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Exit Advocates</title><meta name="robots" content="noindex"><link rel="canonical" href="{SITE}{new}"><meta http-equiv="refresh" content="0; url={new}"><script>location.replace("{new}")</script></head><body><p><a href="{new}">Continue to Exit Advocates</a></p></body></html>')
 
-pages = ["", "how-it-works", "stories", "stories/marjorie-zibell", "public-record", "wyndham-timeshare-complaints", "timeshare-sales-whistleblowers", "testimonial", "about", "tell-your-story", "terms", "privacy"]
+pages = ["", "how-it-works", "whistleblowers-and-complaints", "insider-report", "stories", "stories/marjorie-zibell", "public-record", "wyndham-timeshare-complaints", "timeshare-sales-whistleblowers", "testimonial", "about", "tell-your-story", "terms", "privacy"]
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   + "".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages) + "</urlset>\n")
