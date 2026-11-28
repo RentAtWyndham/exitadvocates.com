@@ -46,5 +46,15 @@ ok('no alias on other account -> default sender', s3.send === true && s3.from ==
 ok('domain alias accepted', ctx.ackSender(['john@exitadvocates.com'], 'x@rentatwyndham.com').from === 'john@exitadvocates.com');
 ok('rental alias never used', ctx.ackSender(['info@rentatwyndham.com'], 'jellis@rentatwyndham.com').send === false);
 
+ok('path petition', ctx.pathOf({ path: 'petition' }) === 'Petition');
+ok('petition ok without a story', ctx.problem({ path: 'Petition', name: 'A B', email: 'a@b.co', state: 'TX', consent_petition: 'Yes' }) === '');
+ok('petition needs name', ctx.problem({ path: 'Petition', email: 'a@b.co', state: 'TX', consent_petition: 'Yes' }) !== '');
+ok('petition needs email', ctx.problem({ path: 'Petition', name: 'A', email: 'nope', state: 'TX', consent_petition: 'Yes' }) !== '');
+ok('petition needs state', ctx.problem({ path: 'Petition', name: 'A', email: 'a@b.co', consent_petition: 'Yes' }) !== '');
+ok('petition needs permission', ctx.problem({ path: 'Petition', name: 'A', email: 'a@b.co', state: 'TX', consent_petition: 'No' }) !== '');
+const hdr = ['Case ID', 'path', 'Status'];
+ok('petition count skips tests and other paths', ctx.countPetition([hdr, ['EA-1', 'Petition', 'Signed'], ['EA-2', 'Petition', 'TEST'], ['EA-3', 'Owner', 'New'], ['EA-4', 'Petition', 'Signed']], hdr) === 2);
+ok('petition count with no path column', ctx.countPetition([['x']], ['x']) === 0);
+
 console.log(fail ? 'FAILED ' + fail : 'ALL ' + pass + ' CHECKS PASSED');
 process.exit(fail ? 1 : 0);

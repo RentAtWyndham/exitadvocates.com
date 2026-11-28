@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.3 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.4 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -26,18 +26,24 @@ var BOUNCE_PAUSE = 0.08;
 var DEFAULTS = [["MODE", "DRYRUN"], ["DAILY_CAP", 1000], ["FROM_NAME", "John Ellis"], ["SUBJECT", "After 15 years, I need your help"],
   ["POSTAL_ADDRESS", ""], ["SITE", "https://www.exitadvocates.com"], ["WEBAPP_URL", ""]];
 
+// What appears under John's name in every email.
+var SIG = { title: "CEO and Owner", phone: "(510) 426-6367", email: "john@exitadvocates.com", city: "Costa Mesa, California" };
+
 var BODY = [
   "{{greeting}}", "",
   "We have spoken in the past, though it may have been many years ago. I hope you are well.", "",
   "I am reaching out to let you know that I am still in the business. After more than 15 years, and conversations with thousands of Wyndham owners, I am well known in the timeshare community as an expert advocate for owners. I have heard the same story far too many times. Now I am ready to do what I believe is my life's mission: to bring justice to the owners who have been systematically lied to and duped by Wyndham.", "",
   "Too many people have lost their life savings, their retirements, their inheritances, and even worse. It has gone on for decades, and it is still going on. I want it to stop.", "",
   "I cannot do this without you.", "",
+  "I am looking to gather tens of thousands of owners' stories, along with petition signatures, and deliver them to every state attorney general, the Federal Trade Commission, the Consumer Financial Protection Bureau and lawmakers in Washington. Collectively, we must build the case and show that this is not the doing of a rogue salesperson here and there. I believe it is systematic and predatory, and it will take all of us to prove it.", "",
   "All I am asking is that you tell your story, in your own words: what you were told, what you signed because of it, and what happened afterward. One story is easy to dismiss. Thousands of them, side by side, are not.", "",
   "Tell your story here: {{site}}/tell-your-story", "",
+  "Sign the petition here (it takes one minute): {{site}}/petition", "",
   "If I was of help to you along the way, a few words about that would mean a great deal too: {{site}}/testimonial", "",
   "You have no obligation of any kind. There is no cost, and nothing is published without your written permission.", "",
-  "Best,", "John Ellis", "Exit Advocates: {{site}}", "RentAtWyndham: https://www.rentatwyndham.com", "{{address}}", "",
+  "Best,", "John Ellis", SIG.title, SIG.phone, SIG.email, SIG.city, "", "Exit Advocates: {{site}}", "RentAtWyndham: https://www.rentatwyndham.com", "",
   "P.S. Not every owner I talk with wants out. If you still use and enjoy your ownership and simply have points you cannot use, I can help with that too. My other company rents owners' unused points for them: https://www.rentatwyndham.com/rent-your-points", "",
+  "{{address}}",
   "To stop receiving email from me, click here: {{unsub}}"
 ].join("\n");
 
@@ -70,7 +76,7 @@ function renderHtml(row, settings, unsubUrl) {
   return '<div style="background:#f6f3ec;padding:24px 12px"><div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2ddd3;border-radius:10px;padding:24px 22px;font-family:Georgia,\'Times New Roman\',serif;font-size:17px;line-height:1.6;color:#2b3648">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px"><tr><td style="padding-right:12px"><img src="' + img + 'logo-mark-96.png" width="56" height="56" alt="" style="display:block;border:0"></td>' +
     '<td style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#1d3557">Exit <span style="color:#b4541a">Advocates</span></td></tr></table>' +
-    paras + P + "Best,<br><strong>John Ellis</strong></p>" +
+    paras + P + "Best,<br><strong>John Ellis</strong><br>" + esc(SIG.title) + '<br><a href="tel:' + SIG.phone.replace(/[^0-9]/g, "") + '" style="color:#2b3648;text-decoration:none">' + esc(SIG.phone) + '</a><br><a href="mailto:' + SIG.email + '" style="color:#1d3557">' + esc(SIG.email) + "</a><br>" + esc(SIG.city) + "</p>" +
     '<div style="margin:6px 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#2b3648">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-block;vertical-align:top;margin:0 24px 10px 0"><tr><td style="padding:0 10px 0 0"><img src="' + img + 'logo-mark-96.png" width="48" height="48" alt="Exit Advocates" style="display:block;border:0"></td>' +
     '<td><strong>Exit Advocates</strong><br><a href="' + site + '" style="color:#1d3557">exitadvocates.com</a></td></tr></table>' +

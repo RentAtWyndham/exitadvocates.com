@@ -1,9 +1,10 @@
 /**
- * Exit Advocates intake v1.3 - Apps Script web app, bound to the private Google Sheet "EA Intake".
+ * Exit Advocates intake v1.4 - Apps Script web app, bound to the private Google Sheet "EA Intake".
  * Line: EA. Receives the website forms (assets/form.js). Three paths, told apart by the "path" field:
  *   Owner       - owners and people who attended a sales presentation (name and a way to reach them required)
  *   Insider     - current or former sales staff; may be anonymous (no name or contact required)
  *   Testimonial - a few words about working with John
+ *   Petition    - a signature on the petition (name, email, state and permission; no alert and no case folder per signature)
  * For each report it: writes one row with a Case ID (EA-0001 ...), makes a private Drive folder for the case
  * inside "EA Cases", emails the sheet owner, posts a phone alert through ntfy (Case ID, path and state only),
  * and sends one fixed acknowledgement email if an email address was given.
@@ -15,13 +16,13 @@
  * Gmail "Send mail as" address. Without that, it is NOT sent from a rentatwyndham.com account at all.
  * Deploy: Deploy > Manage deployments > edit > New version (keeps the same /exec URL). Run installDailyCheck() once.
  */
-var VERSION = "1.3";
+var VERSION = "1.4";
 var SITE = "https://www.exitadvocates.com";
 var FIELDS = ["path","name","relationship","phone","email","state","best_time","company","location","event_type","purchase_date",
   "age_at_sale","salesperson","manager","ownership_level","amount_paid","amount_financed","loan_balance","maintenance_fee",
   "what_told","contract_says","documents","witnesses","complained_to_company","filed_with_regulator","want",
   "role","years_worked","still_employed","training",
-  "consent_contact","consent_share","consent_attorney","consent_quote","page","sent_at"];
+  "city","consent_contact","consent_share","consent_attorney","consent_quote","consent_petition","page","sent_at"];
 var HEADER = ["Case ID","Received (PT)"].concat(FIELDS).concat(["Status","Notes","Case folder","Ack sent","Practice tags",
   "Follow-up by","Story draft link","Story consent signed (date)","Story page URL"]);
 var TAGS = ["Resale value claim","Rent it to cover the fees claim","Investment or appreciation claim","Fake urgency / today only",
@@ -33,10 +34,17 @@ var TAGS = ["Resale value claim","Rent it to cover the fees claim","Investment o
 // ---------- pure helpers (covered by backend/code_test.js) ----------
 // Text only, capped, and never a formula.
 function clean(v) { v = String(v == null ? "" : v).trim().slice(0, 5000); return /^[=+\-@]/.test(v) ? "'" + v : v; }
-function pathOf(d) { var p = clean(d.path) || (clean(d.relationship) === "Testimonial" ? "Testimonial" : "Owner"); return /^insider$/i.test(p) ? "Insider" : /^testimonial$/i.test(p) ? "Testimonial" : "Owner"; }
+function pathOf(d) { var p = clean(d.path) || (clean(d.relationship) === "Testimonial" ? "Testimonial" : "Owner"); return /^insider$/i.test(p) ? "Insider" : /^testimonial$/i.test(p) ? "Testimonial" : /^petition$/i.test(p) ? "Petition" : "Owner"; }
 // Returns "" when the report can be saved, or the reason it cannot.
 function problem(d) {
   var path = pathOf(d);
+  if (path === "Petition") {
+    if (!clean(d.name)) return "name is missing";
+    if (!/^\S+@\S+\.\S+$/.test(clean(d.email))) return "email is missing";
+    if (!clean(d.state)) return "state is missing";
+    if (d.consent_petition !== "Yes") return "permission to add the name to the petition is missing";
+    return "";
+  }
   if (clean(d.what_told).length < 20) return "the main account is missing or too short";
   if (path === "Insider") return "";
   if (!clean(d.name)) return "name is missing";
@@ -71,22 +79,32 @@ function doPost(e) {
     var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = sheet_(ss), header = header_(sh);
     var id = "EA-" + ("0000" + sh.getLastRow()).slice(-4);                    // row 2 is EA-0001
     var now = new Date(), stamp = Utilities.formatDate(now, "America/Los_Angeles", "yyyy-MM-dd HH:mm");
-    var v = { "Case ID": id, "Received (PT)": stamp, "Status": "New",
-      "Follow-up by": Utilities.formatDate(new Date(now.getTime() + 24 * 36e5), "America/Los_Angeles", "yyyy-MM-dd HH:mm") };
+    var petition = path === "Petition";
+    var v = { "Case ID": id, "Received (PT)": stamp, "Status": petition ? "Signed" : "New",
+      "Follow-up by": petition ? "" : Utilities.formatDate(new Date(now.getTime() + 24 * 36e5), "America/Los_Angeles", "yyyy-MM-dd HH:mm") };
     FIELDS.forEach(function (k) { v[k] = clean(d[k]); }); v.path = path; v.name = name;
     sh.appendRow(rowFor(header, v));
     var row = sh.getLastRow();
     lock.releaseLock();
     // The row is saved. Nothing below may fail the request.
-    step(function () { sh.getRange(row, header.indexOf("Case folder") + 1).setValue(caseFolder(id).getUrl()); });
+    if (petition) step(function () { CacheService.getScriptCache().remove("petition_count"); });
+    if (!petition) step(function () { sh.getRange(row, header.indexOf("Case folder") + 1).setValue(caseFolder(id).getUrl()); });
     var me = Session.getEffectiveUser().getEmail(), label = id + " - " + path + " - " + (clean(d.state) || "state not given");
-    step(function () { MailApp.sendEmail(me, "EA intake " + label, "A new report was submitted on exitadvocates.com.\n\nCase " + id + " (" + path + ")\nReceived " + stamp + " PT\n\nOpen the sheet: " + ss.getUrl()); });
-    step(function () { notify_("Exit Advocates - new report", label); });
+    if (!petition) step(function () { MailApp.sendEmail(me, "EA intake " + label, "A new report was submitted on exitadvocates.com.\n\nCase " + id + " (" + path + ")\nReceived " + stamp + " PT\n\nOpen the sheet: " + ss.getUrl()); });
+    if (!petition) step(function () { notify_("Exit Advocates - new report", label); });
     step(function () {
       if (!email || !/^\S+@\S+\.\S+$/.test(email)) return;
       var who = ackSender(GmailApp.getAliases(), me); if (!who.send) return;
       var opts = { name: "John Ellis - Exit Advocates" }; if (who.from) { opts.from = who.from; opts.replyTo = who.from; }
-      GmailApp.sendEmail(email, "We received your report - reference " + id,
+      var hello = "Hello" + (name && name !== "Anonymous" ? " " + name.split(" ")[0] : "") + ",\n\n";
+      if (petition) GmailApp.sendEmail(email, "Thank you for signing - reference " + id,
+        hello + "Thank you for adding your name to the petition. Your reference is " + id + ".\n\n" +
+          "Your name, city and state will be included when the petition is delivered to state attorneys general, federal agencies and lawmakers. " +
+          "To take your name off, reply to this email at any time.\n\n" +
+          "If you also have a story of your own, telling it is the most powerful thing you can do: " + SITE + "/tell-your-story\n\n" +
+          "Please share the petition with anyone who should sign it: " + SITE + "/petition\n\n" +
+          "John Ellis\nExit Advocates\n" + SITE, opts);
+      else GmailApp.sendEmail(email, "We received your report - reference " + id,
         "Hello" + (name && name !== "Anonymous" ? " " + name.split(" ")[0] : "") + ",\n\nThank you for telling us what happened. Your reference is " + id + ". Please keep it.\n\n" +
           "John Ellis will read what you wrote and contact you, usually within two business days, at the phone number or email you gave. " +
           "There is nothing you need to do until then, and you do not owe anything.\n\n" +
@@ -102,7 +120,21 @@ function doPost(e) {
     return out({ ok: false, error: "server error" });
   }
 }
-function doGet() { return out({ ok: true, service: "ea-intake", version: VERSION }); }
+function doGet(e) {
+  if (e && e.parameter && e.parameter.count === "petition") return out({ ok: true, count: petitionCount_() });
+  return out({ ok: true, service: "ea-intake", version: VERSION });
+}
+// Signatures so far (rows on the Petition path that are not tests). Remembered for 5 minutes.
+function countPetition(values, header) {
+  var iP = header.indexOf("path"), iS = header.indexOf("Status"), n = 0; if (iP < 0) return 0;
+  for (var i = 1; i < values.length; i++) if (values[i][iP] === "Petition" && values[i][iS] !== "TEST") n++;
+  return n;
+}
+function petitionCount_() {
+  var c = CacheService.getScriptCache(), hit = c.get("petition_count"); if (hit !== null) return Number(hit);
+  var sh = sheet_(SpreadsheetApp.getActiveSpreadsheet()), n = countPetition(sh.getDataRange().getValues(), header_(sh));
+  c.put("petition_count", String(n), 300); return n;
+}
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function step(fn) { try { fn(); } catch (err) { console.error(err); } }
 
@@ -137,11 +169,11 @@ function dailyCheck() {
   var v = sh.getDataRange().getValues(), iS = header.indexOf("Status"), iR = header.indexOf("Received (PT)"), iId = header.indexOf("Case ID"), waiting = [], fresh = 0;
   for (var i = 1; i < v.length; i++) {
     var age = ageHours(v[i][iR], now);
-    if (age > 0 && age <= 24 && v[i][iS] !== "TEST") fresh++;
+    if (age > 0 && age <= 24 && v[i][iS] !== "TEST" && v[i][iS] !== "Signed") fresh++;
     if (v[i][iS] === "New" && age > 24) waiting.push(v[i][iId]);
   }
   if (waiting.length) bad.push(waiting.length + " report(s) waiting more than 24 hours: " + waiting.slice(0, 10).join(", "));
-  var line = bad.length ? "PROBLEM - " + bad.join("; ") : "OK - site up, forms up, nothing waiting over 24 hours. New in the last 24 hours: " + fresh + ".";
+  var line = bad.length ? "PROBLEM - " + bad.join("; ") : "OK - site up, forms up, nothing waiting over 24 hours. New reports in the last 24 hours: " + fresh + ". Petition signatures so far: " + countPetition(v, header) + ".";
   var sent = false; try { sent = notify_("Exit Advocates daily check", line, bad.length > 0); } catch (err) { sent = false; }
   if (bad.length || !sent) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "EA daily check - " + (bad.length ? "PROBLEM" : "OK (phone alert not sent)"), line + "\n\n" + ss.getUrl());
   return line;

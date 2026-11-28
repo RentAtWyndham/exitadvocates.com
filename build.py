@@ -36,8 +36,8 @@ def page(slug, title, desc, body, cta=True, noindex=False, ld=None):
 {band}
 <footer><div class="wrap">
 <p class="disc"><strong>Exit Advocates is not a law firm and does not give legal advice.</strong> We do not promise or guarantee that any timeshare contract will be cancelled, that any money will be refunded, or any other result. We are independent and are not affiliated with any timeshare company. You remain responsible for your contract and your payments unless the company you owe releases you in writing.</p>
-<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/public-record">The public record</a> · <a href="/whistleblowers-and-complaints">Whistle Blowers and Complaints</a> · <a href="/wyndham-timeshare-complaints">File a complaint</a> · <a href="/timeshare-sales-whistleblowers">For sales employees</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
-<p class="foot-contact">Exit Advocates · 770 Mays Blvd #4459, Incline Village, NV 89450 · <a href="tel:+15104266367">(510) 426-6367</a> · <a href="mailto:exitadvocates@gmail.com">exitadvocates@gmail.com</a></p>
+<p class="foot-links"><a href="/how-it-works">How it works</a> · <a href="/stories">Stories</a> · <a href="/public-record">The public record</a> · <a href="/whistleblowers-and-complaints">Whistle Blowers and Complaints</a> · <a href="/petition">Sign the petition</a> · <a href="/wyndham-timeshare-complaints">File a complaint</a> · <a href="/timeshare-sales-whistleblowers">For sales employees</a> · <a href="/about">About</a> · <a href="/tell-your-story">Tell us what happened</a> · <a href="/terms">Terms and Conditions</a> · <a href="/privacy">Privacy</a></p>
+<p class="foot-contact">Exit Advocates · Costa Mesa, California · <a href="tel:+15104266367">(510) 426-6367</a> · <a href="mailto:exitadvocates@gmail.com">exitadvocates@gmail.com</a></p>
 <p class="small">© {datetime.date.today().year} Exit Advocates</p>
 </div></footer>
 <script src="/assets/site.js" defer></script>
@@ -92,8 +92,8 @@ page("index", "Exit Advocates - Timeshare owner complaints, stories and the publ
 <p>Owners who wish to can have their own story page, in their own words, to share with family, friends and anyone who will listen. Nothing is published until you have read it and agreed to it in writing. <a href="/stories">Read the stories</a>.</p>
 <h2>Why your story matters beyond your own contract</h2>
 <p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
-<p><a class="btn ghost" href="/public-record">See the public record</a> <a class="btn ghost" href="/wyndham-timeshare-complaints">How to file a complaint</a></p>
-</div></section>''', ld={"@context":"https://schema.org","@type":"Organization","name":"Exit Advocates","url":SITE,"description":"An advocacy group that gathers timeshare owners' first-hand accounts of how their timeshares were sold.","founder":{"@type":"Person","name":"John Ellis"},"email":"exitadvocates@gmail.com","telephone":"+1-510-426-6367","address":{"@type":"PostalAddress","streetAddress":"770 Mays Blvd #4459","addressLocality":"Incline Village","addressRegion":"NV","postalCode":"89450","addressCountry":"US"},"areaServed":"US"})
+<p><a class="btn" href="/petition">Sign the petition</a> <a class="btn ghost" href="/public-record">See the public record</a> <a class="btn ghost" href="/wyndham-timeshare-complaints">How to file a complaint</a></p>
+</div></section>''', ld={"@context":"https://schema.org","@type":"Organization","name":"Exit Advocates","url":SITE,"description":"An advocacy group that gathers timeshare owners' first-hand accounts of how their timeshares were sold.","founder":{"@type":"Person","name":"John Ellis"},"email":"exitadvocates@gmail.com","telephone":"+1-510-426-6367","address":{"@type":"PostalAddress","addressLocality":"Costa Mesa","addressRegion":"CA","addressCountry":"US"},"areaServed":"US"})
 
 # ---------------------------------------------------------------- How it works
 page("how-it-works", "How it works - Exit Advocates",
@@ -148,7 +148,7 @@ page("about", "About - Exit Advocates",
 <h2>What we are not</h2>
 <p>We are not a law firm, and we are not affiliated with any timeshare company. We do not promise outcomes. We will always tell you plainly what we can and cannot do.</p>
 <h2>Contact</h2>
-<p>Exit Advocates<br>770 Mays Blvd #4459<br>Incline Village, NV 89450<br><a href="tel:+15104266367">(510) 426-6367</a><br><a href="mailto:exitadvocates@gmail.com">exitadvocates@gmail.com</a></p>
+<p><strong>John Ellis</strong>, CEO and Owner<br>Exit Advocates<br>Costa Mesa, California<br><a href="tel:+15104266367">(510) 426-6367</a><br><a href="mailto:exitadvocates@gmail.com">exitadvocates@gmail.com</a></p>
 <p>Or use the <a href="/tell-your-story">form on this site</a>, or book a 30-minute phone call, at no cost, any day between 10 AM and 9 PM Pacific.</p>
 <p><a class="btn" href="https://calendar.app.google/EWQo5jpxF4vAendF6" rel="noopener" target="_blank">Book a call with John</a></p>
 </div></section>''')
@@ -245,6 +245,7 @@ f'''<section class="hero slim"><div class="wrap"><h1>Privacy Policy</h1><p class
 <li><strong>With service providers</strong> who store or process information for us, such as our email and document storage provider, under their own confidentiality obligations.</li>
 <li><strong>When the law requires it</strong>, for example in response to a subpoena or court order.</li>
 </ul>
+<p><strong>If you sign the petition,</strong> your name, city and state are included on the petition delivered to state attorneys general, federal agencies and members of Congress. Your email address is used to confirm your signature and is not printed on the petition. You can ask us to remove your name at any time.</p>
 <p>We do not sell your information. We do not share it for advertising.</p>
 <h2>Not privileged</h2>
 <p>We are not a law firm. What you tell us is not protected by attorney-client privilege.</p>
@@ -315,7 +316,7 @@ f'''<section class="hero slim"><div class="wrap"><h1>Terms and Conditions</h1><p
 <h2>19. Changes and general terms</h2>
 <p>We may update these Terms. The effective date above shows the latest version, and the updated Terms apply from the date they are posted. If any part of these Terms is found unenforceable, the rest stays in effect. These Terms and the Privacy Policy are the whole agreement between you and us about the Site.</p>
 <h2>20. Contact</h2>
-<p>Exit Advocates, 770 Mays Blvd #4459, Incline Village, NV 89450. To reach us, {contact_line()}.</p>
+<p>Exit Advocates, Costa Mesa, California. To reach us, {contact_line()}.</p>
 </div></section>''', cta=False)
 
 
@@ -458,6 +459,9 @@ page("whistleblowers-and-complaints", "Whistle Blowers and Complaints - Wyndham 
 <div class="card"><h3>I work, or used to work, in timeshare sales</h3>
 <p>Tell us how the presentation is run and what you saw happen to buyers. You may give your name or leave it out.</p>
 <p><a class="btn" href="/insider-report">Make an insider report</a></p></div>
+<div class="card"><h3>I want to add my name</h3>
+<p>Sign the petition asking state attorneys general, federal agencies and Congress to investigate how timeshares are sold. It takes one minute.</p>
+<p><a class="btn" href="/petition">Sign the petition</a></p></div>
 </div></div></section>
 <section class="alt"><div class="wrap narrow">
 <h2>What happens to your report</h2>
@@ -535,6 +539,55 @@ page("insider-report", "Insider report for timeshare sales staff - Exit Advocate
 </div></section>
 <script src="/assets/form.js" defer></script>''', cta=False)
 
+
+# ---------------------------------------------------------------- Petition
+page("petition", "Petition: investigate how timeshares are sold - Exit Advocates",
+ "Sign the petition asking state attorneys general, the FTC, the CFPB and Congress to investigate timeshare sales practices, including Wyndham's, and to protect older buyers.",
+'''<section class="hero slim"><div class="wrap"><h1>Petition: investigate how timeshares are sold</h1>
+<p class="lead">One complaint is a misunderstanding. Tens of thousands of signatures and stories are a pattern no one can wave away.</p></div></section>
+<section><div class="wrap narrow">
+<p id="petition-count" class="count" hidden></p>
+<div class="card petition-text">
+<p><strong>To the Attorneys General of the fifty states, the Federal Trade Commission, the Consumer Financial Protection Bureau, and the Members of the United States Congress:</strong></p>
+<p>We, the undersigned, are timeshare owners, former owners, family members of owners, and concerned members of the public. We believe that the way timeshares are sold, including by Wyndham, is not the doing of a rogue salesperson here and there, but a pattern. We respectfully ask you to:</p>
+<ol>
+<li>Investigate the sales practices used to sell timeshare interests, including those of Wyndham, with particular attention to sales made to buyers aged 65 and older.</li>
+<li>Require that every timeshare sales presentation be recorded, and that the buyer be given a copy.</li>
+<li>Require that every promise made in the sales room be written into the contract.</li>
+<li>Lengthen the period in which a buyer may cancel, and require that it be explained aloud, in plain language, at signing.</li>
+<li>Require a fair, published way for an owner to give a timeshare back.</li>
+</ol>
+</div>
+<h2>Add your name</h2>
+<form id="intake" novalidate data-mode="petition" data-button="Sign the petition">
+<input type="hidden" name="path" value="Petition">
+<fieldset><legend>Your signature</legend>
+<label for="name">Your full name *</label><input id="name" name="name" autocomplete="name" required>
+<label for="email">Email *</label><input id="email" name="email" type="email" autocomplete="email" required>
+<p class="hint">Your email is used to confirm your signature. It is not printed on the petition.</p>
+<div class="row"><div><label for="city">City</label><input id="city" name="city" autocomplete="address-level2"></div>
+<div><label for="state">State *</label><select id="state" name="state" required><option value="">Choose</option>STATE_OPTIONS</select></div></div>
+<label for="relationship">I am signing as</label>
+<select id="relationship" name="relationship"><option>A timeshare owner</option><option>A former timeshare owner</option><option>A family member of an owner</option><option>A current or former timeshare employee</option><option>A concerned member of the public</option></select>
+<label for="what_told">Anything you would like officials to know (optional)</label>
+<textarea id="what_told" name="what_told" rows="3"></textarea>
+<input type="hidden" name="phone" value="">
+</fieldset>
+<fieldset><legend>Your permission</legend>
+<label class="check"><input type="checkbox" name="consent_petition" required> <span>Yes, include my name, city and state on this petition when it is delivered to state attorneys general, federal agencies and members of Congress. *</span></label>
+<label class="check"><input type="checkbox" name="consent_contact"> <span>Optional. Exit Advocates may email me about the petition and this work.</span></label>
+<p class="hint">You can ask us to remove your name at any time. By signing you agree to our <a href="/terms">Terms and Conditions</a> and <a href="/privacy">Privacy Policy</a>.</p>
+</fieldset>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="form-msg" role="alert" aria-live="assertive"></div>
+<button class="btn" type="submit">Sign the petition</button>
+</form>
+<div id="thanks" hidden><h2>Thank you. Your name is on the petition.</h2>
+<p>Your reference is <strong id="case-id"></strong>.</p>
+<p>Two things would help even more. If you have a story of your own, <a href="/tell-your-story">tell us what happened</a>. And please send this page to anyone who should sign it.</p></div>
+</div></section>
+<script src="/assets/form.js" defer></script>'''.replace("STATE_OPTIONS", opts), cta=False)
+
 # ---------------------------------------------------------------- Complaints guide
 page("wyndham-timeshare-complaints", "Wyndham timeshare complaints: where to file one and what is on the record - Exit Advocates",
  "How and where to file a complaint about a Wyndham timeshare sale, what to put in it, and the court verdicts and attorney general actions already on the public record.",
@@ -605,7 +658,7 @@ OLD = {"home": "/", "services": "/how-it-works", "about-us": "/about", "contact"
 for old, new in OLD.items():
     (ROOT / f"{old}.html").write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Exit Advocates</title><meta name="robots" content="noindex"><link rel="canonical" href="{SITE}{new}"><meta http-equiv="refresh" content="0; url={new}"><script>location.replace("{new}")</script></head><body><p><a href="{new}">Continue to Exit Advocates</a></p></body></html>')
 
-pages = ["", "how-it-works", "whistleblowers-and-complaints", "insider-report", "stories", "stories/marjorie-zibell", "public-record", "wyndham-timeshare-complaints", "timeshare-sales-whistleblowers", "testimonial", "about", "tell-your-story", "terms", "privacy"]
+pages = ["", "how-it-works", "whistleblowers-and-complaints", "insider-report", "petition", "stories", "stories/marjorie-zibell", "public-record", "wyndham-timeshare-complaints", "timeshare-sales-whistleblowers", "testimonial", "about", "tell-your-story", "terms", "privacy"]
 today = datetime.date.today().isoformat()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   + "".join(f"<url><loc>{SITE}/{p}</loc><lastmod>{today}</lastmod></url>" for p in pages) + "</urlset>\n")

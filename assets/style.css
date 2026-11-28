@@ -60,3 +60,4 @@ details.more{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}d
 .brand{display:inline-flex;align-items:center;gap:10px}.brand img{display:block}
 .brand em{font-style:normal}nav{font-size:.88rem;gap:6px 15px}
 .wrap.head{max-width:1140px}
+.count{font:800 1.5rem system-ui,sans-serif;color:var(--accent)}.petition-text{background:#fffdf7;border-left:4px solid var(--navy);margin-bottom:26px}.petition-text li{margin:.5em 0}
