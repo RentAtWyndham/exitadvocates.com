@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.4 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.5 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -41,6 +41,9 @@ var BODY = [
   "Sign the petition here (it takes one minute): {{site}}/petition", "",
   "If I was of help to you along the way, a few words about that would mean a great deal too: {{site}}/testimonial", "",
   "You have no obligation of any kind. There is no cost, and nothing is published without your written permission.", "",
+  "I know you get a great deal of spam, and you are right to be careful. I am neither a telemarketer nor a stranger, and I would like you to check for yourself before you reply. Read what other owners say about me: {{site}}/#testimonials", "",
+  "See my public Facebook group, where I warn travelers about vacation scams: https://www.facebook.com/groups/1183305659314686", "",
+  "Or simply call me at " + SIG.phone + ". I answer my own phone.", "",
   "Best,", "John Ellis", SIG.title, SIG.phone, SIG.email, SIG.city, "", "Exit Advocates: {{site}}", "RentAtWyndham: https://www.rentatwyndham.com", "",
   "P.S. Not every owner I talk with wants out. If you still use and enjoy your ownership and simply have points you cannot use, I can help with that too. My other company rents owners' unused points for them: https://www.rentatwyndham.com/rent-your-points", "",
   "{{address}}",

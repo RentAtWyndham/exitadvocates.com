@@ -29,6 +29,7 @@ ok('no placeholders left', !/\{\{/.test(b1));
 ok('ends with unsubscribe', b1.trim().endsWith('https://x/exec?u=T'));
 ok('signoff: title, phone, email, city, then both sites', b1.includes('\nBest,\nJohn Ellis\nCEO and Owner\n(510) 426-6367\njohn@exitadvocates.com\nCosta Mesa, California\n\nExit Advocates: https://www.exitadvocates.com\nRentAtWyndham: https://www.rentatwyndham.com\n'));
 ok('petition link and the mission paragraph', b1.includes('https://www.exitadvocates.com/petition') && b1.includes('every state attorney general') && b1.includes('systematic and predatory'));
+ok('credentials paragraph', b1.includes('neither a telemarketer nor a stranger') && b1.includes('https://www.exitadvocates.com/#testimonials') && b1.includes('https://www.facebook.com/groups/1183305659314686') && b1.includes('call me at (510) 426-6367'));
 ok('postal address sits just above unsubscribe', b1.includes('1 Main St, Town, CA 90000\nTo stop receiving email from me'));
 ok('P.S. cross-offer present, after the signature', b1.indexOf('P.S. Not every owner') > b1.indexOf('RentAtWyndham: https') && b1.includes('https://www.rentatwyndham.com/rent-your-points'));
 const h1 = ctx.renderHtml({ first: 'Ann', last: "O'BRIEN & <b>" }, settings, 'https://x/exec?u=T');
