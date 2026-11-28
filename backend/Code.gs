@@ -1,5 +1,5 @@
 /**
- * Exit Advocates intake v1.2 - Apps Script web app, bound to the private Google Sheet "EA Intake".
+ * Exit Advocates intake v1.3 - Apps Script web app, bound to the private Google Sheet "EA Intake".
  * Line: EA. Receives the website forms (assets/form.js). Three paths, told apart by the "path" field:
  *   Owner       - owners and people who attended a sales presentation (name and a way to reach them required)
  *   Insider     - current or former sales staff; may be anonymous (no name or contact required)
@@ -11,10 +11,11 @@
  * It always posts one line, so silence means the check itself is broken.
  *
  * Script property NTFY_TOPIC = the ntfy topic name (never put it in the repo). No property = no phone alert.
- * The acknowledgement is NOT sent when this script runs under a rentatwyndham.com account.
+ * The acknowledgement is sent FROM the Exit Advocates address when the account that runs this script has it as a
+ * Gmail "Send mail as" address. Without that, it is NOT sent from a rentatwyndham.com account at all.
  * Deploy: Deploy > Manage deployments > edit > New version (keeps the same /exec URL). Run installDailyCheck() once.
  */
-var VERSION = "1.2";
+var VERSION = "1.3";
 var SITE = "https://www.exitadvocates.com";
 var FIELDS = ["path","name","relationship","phone","email","state","best_time","company","location","event_type","purchase_date",
   "age_at_sale","salesperson","manager","ownership_level","amount_paid","amount_financed","loan_balance","maintenance_fee",
@@ -46,6 +47,13 @@ function problem(d) {
 // Puts a report into the order of whatever header the sheet has, so old sheets keep working.
 function rowFor(header, values) { return header.map(function (h) { return h in values ? values[h] : ""; }); }
 function missingColumns(header) { return HEADER.filter(function (h) { return header.indexOf(h) < 0; }); }
+// Who the acknowledgement goes out from. Never the rental address.
+function ackSender(aliases, me) {
+  var a = (aliases || []).filter(function (x) { return /^exitadvocates@gmail\.com$|@exitadvocates\.com$/i.test(String(x).trim()); })[0];
+  if (a) return { send: true, from: String(a).trim() };
+  if (/rentatwyndham/i.test(String(me))) return { send: false, from: "" };
+  return { send: true, from: "" };
+}
 function ageHours(received, now) {
   var t = Object.prototype.toString.call(received) === "[object Date]" ? received.getTime() : Date.parse(String(received).replace(" ", "T"));
   return isNaN(t) ? 0 : (now.getTime() - t) / 36e5;
@@ -75,15 +83,17 @@ function doPost(e) {
     step(function () { MailApp.sendEmail(me, "EA intake " + label, "A new report was submitted on exitadvocates.com.\n\nCase " + id + " (" + path + ")\nReceived " + stamp + " PT\n\nOpen the sheet: " + ss.getUrl()); });
     step(function () { notify_("Exit Advocates - new report", label); });
     step(function () {
-      if (!email || !/^\S+@\S+\.\S+$/.test(email) || /rentatwyndham/i.test(me)) return;
-      MailApp.sendEmail({ to: email, name: "Exit Advocates", subject: "We received your report - reference " + id,
-        body: "Hello" + (name && name !== "Anonymous" ? " " + name.split(" ")[0] : "") + ",\n\nThank you for telling us what happened. Your reference is " + id + ". Please keep it.\n\n" +
+      if (!email || !/^\S+@\S+\.\S+$/.test(email)) return;
+      var who = ackSender(GmailApp.getAliases(), me); if (!who.send) return;
+      var opts = { name: "John Ellis - Exit Advocates" }; if (who.from) { opts.from = who.from; opts.replyTo = who.from; }
+      GmailApp.sendEmail(email, "We received your report - reference " + id,
+        "Hello" + (name && name !== "Anonymous" ? " " + name.split(" ")[0] : "") + ",\n\nThank you for telling us what happened. Your reference is " + id + ". Please keep it.\n\n" +
           "John Ellis will read what you wrote and contact you, usually within two business days, at the phone number or email you gave. " +
           "There is nothing you need to do until then, and you do not owe anything.\n\n" +
           "Please do not send documents yet. We will ask for them when we talk.\n\n" +
           "Exit Advocates is not a law firm and does not give legal advice. We do not promise or guarantee any result.\n\n" +
-          "John Ellis\nExit Advocates\n" + SITE });
-      sh.getRange(row, header.indexOf("Ack sent") + 1).setValue(stamp);
+          "John Ellis\nExit Advocates\n" + SITE, opts);
+      sh.getRange(row, header.indexOf("Ack sent") + 1).setValue(stamp + (who.from ? " from " + who.from : ""));
     });
     return out({ ok: true, case_id: id });
   } catch (err) {
@@ -146,4 +156,4 @@ function installDailyCheck() {
   return dailyCheck();
 }
 // Run this once from the editor (Run > authorize) so every permission is granted before the first real story.
-function authorize() { caseFolder("EA-SETUP-TEST").setTrashed(true); MailApp.getRemainingDailyQuota(); UrlFetchApp.fetch("https://ntfy.sh/", { muteHttpExceptions: true }); SpreadsheetApp.getActiveSpreadsheet(); return "ok"; }
+function authorize() { GmailApp.getAliases(); caseFolder("EA-SETUP-TEST").setTrashed(true); MailApp.getRemainingDailyQuota(); UrlFetchApp.fetch("https://ntfy.sh/", { muteHttpExceptions: true }); SpreadsheetApp.getActiveSpreadsheet(); return "ok"; }

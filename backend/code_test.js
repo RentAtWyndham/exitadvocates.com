@@ -37,5 +37,14 @@ ok('age from date', Math.round(ctx.ageHours(new Date('2026-11-28T09:00'), new Da
 ok('age junk is 0', ctx.ageHours('nonsense', new Date()) === 0);
 ok('tags list', ctx.TAGS.length >= 12 && new Set(ctx.TAGS).size === ctx.TAGS.length);
 
+const s1 = ctx.ackSender(['other@x.com', 'exitadvocates@gmail.com'], 'jellis@rentatwyndham.com');
+ok('ack from EA alias', s1.send === true && s1.from === 'exitadvocates@gmail.com');
+const s2 = ctx.ackSender([], 'jellis@rentatwyndham.com');
+ok('no alias on rental account -> no ack', s2.send === false);
+const s3 = ctx.ackSender([], 'someone@gmail.com');
+ok('no alias on other account -> default sender', s3.send === true && s3.from === '');
+ok('domain alias accepted', ctx.ackSender(['john@exitadvocates.com'], 'x@rentatwyndham.com').from === 'john@exitadvocates.com');
+ok('rental alias never used', ctx.ackSender(['info@rentatwyndham.com'], 'jellis@rentatwyndham.com').send === false);
+
 console.log(fail ? 'FAILED ' + fail : 'ALL ' + pass + ' CHECKS PASSED');
 process.exit(fail ? 1 : 0);
