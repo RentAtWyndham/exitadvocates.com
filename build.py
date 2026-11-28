@@ -231,13 +231,13 @@ f'''<section class="hero slim"><div class="wrap"><h1>Privacy Policy</h1><p class
 <section><div class="wrap narrow legal">
 <p>ExitAdvocates.com is operated by Ellisius, Inc., doing business as Exit Advocates, Costa Mesa, California.</p>
 <h2>What we collect</h2>
-<p>What you choose to give us: your name, phone number, email address, state, details of your timeshare purchase, your account of what happened, and any documents you later send us. If we speak by phone and you agree on the call, we may keep a recording and a written transcript.</p>
+<p>What you choose to give us: your name, phone number, email address, state, details of your timeshare purchase, your account of what happened, and any documents you later send us. If you use the insider report form you may leave out your name and contact details, and we then hold only what you wrote. If we speak by phone and you agree on the call, we may keep a recording and a written transcript.</p>
 <h2>How we use it</h2>
-<p>To contact you about your inquiry, to understand your situation, to help you prepare your own written complaint if we work together, and to keep an accurate record of what you told us and when.</p>
+<p>To contact you about your inquiry, to understand your situation, to help you prepare your own written complaint if we work together, and to keep an accurate record of what you told us and when. If you give an email address, we send one automatic message confirming we received your report and giving you a reference number.</p>
 <h2>When we share it</h2>
 <p>Only in these cases:</p>
 <ul>
-<li><strong>With your permission.</strong> If you tick the box, or later agree in writing, we may share your account and documents with government agencies, regulators, lawmakers and attorneys working on timeshare consumer protection. If you separately agree, we may quote your account publicly without your name. We will not publish your name with your account unless you agree to that in writing.</li>
+<li><strong>With your permission.</strong> Each permission is a separate box. If you tick it, or later agree in writing, we may share your account and documents with government agencies, regulators and lawmakers, and, under its own box, with an attorney working on timeshare consumer protection. If you separately agree, we may quote your account publicly without your name. We will not publish your name with your account unless you agree to that in writing.</li>
 <li><strong>With service providers</strong> who store or process information for us, such as our email and document storage provider, under their own confidentiality obligations.</li>
 <li><strong>When the law requires it</strong>, for example in response to a subpoena or court order.</li>
 </ul>
@@ -288,7 +288,7 @@ f'''<section class="hero slim"><div class="wrap"><h1>Terms and Conditions</h1><p
 </ul>
 <p>You are responsible for the accuracy of what you send. We may decline or remove any submission.</p>
 <h2>9. How we may use your account</h2>
-<p>You keep ownership of your story and documents. We use them only in the ways you agree to. On our form you choose, separately, whether we may: (a) contact you; (b) share your account and documents with government agencies, regulators, lawmakers and attorneys working on timeshare consumer issues; and (c) quote your account publicly without your name. We will not publish your name with your account unless you separately agree in writing.</p>
+<p>You keep ownership of your story and documents. We use them only in the ways you agree to. On our form you choose, separately, whether we may: (a) contact you; (b) share your account and documents with government agencies, regulators and lawmakers; (c) share them with an attorney working on timeshare consumer issues; and (d) quote your account publicly without your name. We will not publish your name with your account unless you separately agree in writing.</p>
 <p>For each permission you give, you grant us a non-exclusive, royalty-free permission to copy, store, summarize and share your account for that purpose. You may withdraw a permission at any time by writing to us. Withdrawal applies from then on; we cannot recall what was already shared. We may also disclose information when the law requires it, such as in response to a subpoena or court order. We do not pay for stories.</p>
 <h2>10. Call recording</h2>
 <p>We record a call only if you say yes on the call after we tell you it is being recorded. You may decline, and you may ask us to stop at any time. You agree not to record a call with us without telling us and getting our agreement first.</p>
