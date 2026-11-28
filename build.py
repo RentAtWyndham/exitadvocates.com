@@ -8,6 +8,7 @@ SITE = "https://www.exitadvocates.com"
 EFFECTIVE = "November 27, 2026"
 CONTACT_EMAIL = ""   # set when the mailbox is confirmed, e.g. "help@exitadvocates.com"
 PHONE = ""           # set when John picks the public number
+BOOKING_URL = "https://calendar.app.google/EWQo5jpxF4vAendF6"   # Google Calendar booking page: 30-minute phone calls, 10 AM to 9 PM Pacific
 
 NAV = [("/", "Home"), ("/how-it-works", "How it works"), ("/whistleblowers-and-complaints", "Whistle Blowers and Complaints"), ("/stories", "Stories"), ("/about", "About"), ("/tell-your-story", "Tell us what happened")]
 
@@ -103,7 +104,7 @@ page("how-it-works", "How it works - Exit Advocates",
 <img class="float-img wide" src="/assets/img/contract-torn.jpg" width="409" height="274" alt="A man in a suit tearing a paper marked contract in half">
 <ol class="steps">
 <li><h3>Tell us what happened</h3><p>Fill in the form on this site. Write it the way you would tell a friend. There is no charge and no obligation.</p></li>
-<li><h3>We talk</h3><p>We call you at a time that suits you. We ask about dates, places, names, what you were told and what you signed. If we would like to record the call, we ask first and record only if you say yes on the call. A family member is welcome to join.</p></li>
+<li><h3>We talk</h3><p>We call you at a time that suits you, or you can <a href="https://calendar.app.google/EWQo5jpxF4vAendF6" rel="noopener" target="_blank">book a call yourself</a>. We ask about dates, places, names, what you were told and what you signed. If we would like to record the call, we ask first and record only if you say yes on the call. A family member is welcome to join.</p></li>
 <li><h3>We tell you honestly whether we can help</h3><p>We help only where an owner can show us they were told something untrue that led to the purchase, or where an older owner was taken advantage of. If that is not your situation, we will say so and point you to free resources.</p></li>
 <li><h3>Your complaint, in your words</h3><p>We help you turn the facts and your documents into a clear written complaint to the company's leadership. You review every word, you sign it, and you decide whether and when to send it. We also show you how to file the same account with government consumer agencies.</p></li>
 </ol>
@@ -148,7 +149,8 @@ page("about", "About - Exit Advocates",
 <p>We are not a law firm, and we are not affiliated with any timeshare company. We do not promise outcomes. We will always tell you plainly what we can and cannot do.</p>
 <h2>Contact</h2>
 <p>Exit Advocates<br>770 Mays Blvd #4459<br>Incline Village, NV 89450<br><a href="tel:+19493578970">949.357.8970</a><br><a href="mailto:exitadvocates@gmail.com">exitadvocates@gmail.com</a></p>
-<p>Or use the <a href="/tell-your-story">form on this site</a>.</p>
+<p>Or use the <a href="/tell-your-story">form on this site</a>, or book a 30-minute phone call, at no cost, any day between 10 AM and 9 PM Pacific.</p>
+<p><a class="btn" href="https://calendar.app.google/EWQo5jpxF4vAendF6" rel="noopener" target="_blank">Book a call with John</a></p>
 </div></section>''')
 
 # ---------------------------------------------------------------- Intake form
@@ -221,6 +223,8 @@ page("tell-your-story", "Tell us what happened - Exit Advocates",
 <div id="thanks" hidden><h2>Thank you. We have your story.</h2>
 <p>Your reference is <strong id="case-id"></strong>. Please keep it.</p>
 <p>What happens next: John will read what you wrote and contact you, usually within two business days, at the phone number or email you gave. There is nothing you need to do until then, and you do not owe anything.</p>
+<p>If you would rather choose the time yourself, you can book a 30-minute phone call. There is no cost.</p>
+<p><a class="btn" href="https://calendar.app.google/EWQo5jpxF4vAendF6" rel="noopener" target="_blank">Book a call with John</a></p>
 <p><a href="/how-it-works">Read how it works</a></p></div>
 </div></section>
 <script src="/assets/form.js" defer></script>''', cta=False)
@@ -525,7 +529,9 @@ page("insider-report", "Insider report for timeshare sales staff - Exit Advocate
 </form>
 <div id="thanks" hidden><h2>Thank you. Your report is saved.</h2>
 <p>Your reference is <strong id="case-id"></strong>. Write it down: if you stayed anonymous, it is the only way to add to this report later.</p>
-<p>If you gave a way to reach you and ticked the first box, John will contact you, usually within two business days. Official whistleblower channels are listed on <a href="/timeshare-sales-whistleblowers">the page for sales employees</a>.</p></div>
+<p>If you gave a way to reach you and ticked the first box, John will contact you, usually within two business days. Official whistleblower channels are listed on <a href="/timeshare-sales-whistleblowers">the page for sales employees</a>.</p>
+<p>If you are willing to talk, you can book a 30-minute phone call. Booking asks for your name, email and phone number, so skip it if you want to stay anonymous.</p>
+<p><a class="btn" href="https://calendar.app.google/EWQo5jpxF4vAendF6" rel="noopener" target="_blank">Book a call with John</a></p></div>
 </div></section>
 <script src="/assets/form.js" defer></script>''', cta=False)
 
