@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.0 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.1 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -35,6 +35,7 @@ var BODY = [
   "If I was of help to you along the way, a few words about that would mean a great deal too: {{site}}/testimonial", "",
   "You have no obligation of any kind. There is no cost, and nothing is published without your written permission.", "",
   "Best,", "John Ellis", "Exit Advocates", "{{address}}", "",
+  "P.S. Not every owner I talk with wants out. If you still use and enjoy your ownership and simply have points you cannot use, I can help with that too. My other company rents owners' unused points for them: https://www.rentatwyndham.com/rent-your-points", "",
   "To stop receiving email from me, click here: {{unsub}}"
 ].join("\n");
 

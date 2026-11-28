@@ -28,6 +28,7 @@ ok('unsubscribe link', b1.includes('https://x/exec?u=T'));
 ok('no placeholders left', !/\{\{/.test(b1));
 ok('ends with unsubscribe', b1.trim().endsWith('https://x/exec?u=T'));
 ok('signoff', b1.includes('\nBest,\nJohn Ellis\nExit Advocates\n'));
+ok('P.S. cross-offer present, after the signature', b1.indexOf('P.S. Not every owner') > b1.indexOf('Exit Advocates\n1 Main St') && b1.includes('https://www.rentatwyndham.com/rent-your-points'));
 const b2 = ctx.renderBody({ first: '', spoke: 'No' }, settings, 'u');
 ok('no spoke line for strangers', !b2.includes('We spoke') && b2.includes('\nI hope you are well.'));
 ok('fallback greeting', b2.startsWith('Hello there,'));
