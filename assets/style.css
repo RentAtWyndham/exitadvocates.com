@@ -57,3 +57,6 @@ a.card.story{text-decoration:none;color:inherit;display:block}a.card.story:hover
 details.more{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}details.more summary{cursor:pointer;font-family:system-ui,sans-serif;font-weight:700;color:var(--navy);padding:6px 0}
 .card.warn{border-left:4px solid var(--accent);margin-bottom:22px}.card.warn li{margin:.5em 0}
 @media(max-width:1100px){nav{font-size:.86rem;gap:4px 14px}}
+.brand{display:inline-flex;align-items:center;gap:10px}.brand img{display:block}
+.brand em{font-style:normal}nav{font-size:.88rem;gap:6px 15px}
+.wrap.head{max-width:1140px}

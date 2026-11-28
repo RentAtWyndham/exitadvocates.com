@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.2 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.3 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -58,6 +58,28 @@ function renderBody(row, settings, unsubUrl) {
   return BODY.replace("{{greeting}}", greeting(row)).replace(/\{\{site\}\}/g, settings.SITE)
     .replace("{{address}}", settings.POSTAL_ADDRESS).replace("{{unsub}}", unsubUrl);
 }
+// The same email as renderBody, laid out for people: small logo, readable type, both businesses under the signature.
+// The plain-text version still goes with it, for mail programs that do not show HTML.
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function linkify(t) { return t.replace(/(https?:\/\/[^\s<]+)/g, function (u) { return '<a href="' + u + '" style="color:#1d3557;font-weight:bold">' + u.replace(/^https?:\/\/(www\.)?/, "") + "</a>"; }); }
+function renderHtml(row, settings, unsubUrl) {
+  var text = renderBody(row, settings, unsubUrl), site = settings.SITE, img = site + "/assets/img/";
+  var main = text.split("\nBest,\n")[0].trim(), ps = (text.match(/\nP\.S\. [^\n]+/) || [""])[0].trim();
+  var P = '<p style="margin:0 0 16px">';
+  var paras = main.split(/\n\s*\n/).map(function (p) { return P + linkify(esc(p)) + "</p>"; }).join("");
+  return '<div style="background:#f6f3ec;padding:24px 12px"><div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2ddd3;border-radius:10px;padding:24px 22px;font-family:Georgia,\'Times New Roman\',serif;font-size:17px;line-height:1.6;color:#2b3648">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px"><tr><td style="padding-right:12px"><img src="' + img + 'logo-mark-96.png" width="56" height="56" alt="" style="display:block;border:0"></td>' +
+    '<td style="font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#1d3557">Exit <span style="color:#b4541a">Advocates</span></td></tr></table>' +
+    paras + P + "Best,<br><strong>John Ellis</strong></p>" +
+    '<div style="margin:6px 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#2b3648">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-block;vertical-align:top;margin:0 24px 10px 0"><tr><td style="padding:0 10px 0 0"><img src="' + img + 'logo-mark-96.png" width="48" height="48" alt="Exit Advocates" style="display:block;border:0"></td>' +
+    '<td><strong>Exit Advocates</strong><br><a href="' + site + '" style="color:#1d3557">exitadvocates.com</a></td></tr></table>' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-block;vertical-align:top;margin:0 0 10px 0"><tr><td style="padding:0 10px 0 0"><img src="' + img + 'raw-logo.png" width="50" height="49" alt="RentAtWyndham" style="display:block;border:0"></td>' +
+    '<td><strong>RentAtWyndham</strong><br><a href="https://www.rentatwyndham.com" style="color:#1d3557">rentatwyndham.com</a></td></tr></table></div>' +
+    (ps ? '<p style="margin:0 0 18px;padding:14px 16px;background:#f6f3ec;border-left:3px solid #b4541a;font-size:16px">' + linkify(esc(ps)) + "</p>" : "") +
+    '<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#6b7482;border-top:1px solid #e2ddd3;padding-top:14px">' + esc(settings.POSTAL_ADDRESS) +
+    '<br>To stop receiving email from me, <a href="' + unsubUrl + '" style="color:#6b7482">click here to unsubscribe</a>.</p></div></div>';
+}
 // Chooses which rows to send: empty status, valid, not suppressed, not a duplicate; at most `cap`.
 function pickRows(rows, suppressed, cap) {
   var seen = {}, picked = [], skipped = [];
@@ -108,8 +130,8 @@ function checkReady_(s) {
 // Sends ONE email to the account that runs the script, in any mode. Use it to read the real thing.
 function sendTest() {
   var s = settings_(), why = checkReady_(s); if (why) throw new Error(why);
-  var body = renderBody({ first: "John", last: "Ellis" }, s, s.WEBAPP_URL + "?u=" + token_(me_()));
-  GmailApp.sendEmail(me_(), "[TEST] " + s.SUBJECT, body, { name: s.FROM_NAME });
+  var row = { first: "John", last: "Ellis" }, u = s.WEBAPP_URL + "?u=" + token_(me_());
+  GmailApp.sendEmail(me_(), "[TEST] " + s.SUBJECT, renderBody(row, s, u), { name: s.FROM_NAME, htmlBody: renderHtml(row, s, u) });
   log_("test", "sent to " + me_());
 }
 
@@ -134,8 +156,8 @@ function sendBatch() {
     if (cap <= 0 || !pick.picked.length) { log_("idle", "cap left " + cap + ", rows waiting " + pick.picked.length); return; }
     var n = 0;
     pick.picked.forEach(function (idx) {
-      var r = rows[idx], to = normEmail(r.email), body = renderBody(r, s, s.WEBAPP_URL + "?u=" + token_(to));
-      if (mode === "LIVE") { GmailApp.sendEmail(to, s.SUBJECT, body, { name: s.FROM_NAME }); sh.getRange(idx + 2, 4, 1, 2).setValues([["Sent", new Date()]]); n++; }
+      var r = rows[idx], to = normEmail(r.email), u = s.WEBAPP_URL + "?u=" + token_(to), body = renderBody(r, s, u);
+      if (mode === "LIVE") { GmailApp.sendEmail(to, s.SUBJECT, body, { name: s.FROM_NAME, htmlBody: renderHtml(r, s, u) }); sh.getRange(idx + 2, 4, 1, 2).setValues([["Sent", new Date()]]); n++; }
       else sh.getRange(idx + 2, 6).setValue("DRYRUN would send " + today);
     });
     if (mode === "LIVE") {

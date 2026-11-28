@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Exit Advocates">
+  <defs><clipPath id="c"><circle cx="256" cy="256" r="236"/></clipPath></defs>
+  <circle cx="256" cy="256" r="248" fill="#f3ead8"/>
+  <g clip-path="url(#c)">
+    <rect width="512" height="512" fill="#17304f"/>
+    <rect y="60" width="512" height="10" fill="#1f4467"/><rect y="96" width="512" height="10" fill="#1f4467"/>
+    <rect y="132" width="512" height="10" fill="#1f4467"/><rect y="168" width="512" height="10" fill="#1f4467"/>
+    <circle cx="372" cy="150" r="44" fill="#f6e7c1"/>
+    <path d="M0 372 Q130 330 256 352 T512 340 V512 H0Z" fill="#2d6a7a"/>
+    <rect y="404" width="512" height="9" fill="#3b8496"/><rect y="432" width="512" height="9" fill="#3b8496"/><rect y="460" width="512" height="9" fill="#3b8496"/>
+    <path d="M196 372 L316 372 L392 512 L120 512Z" fill="#f6e7c1" opacity=".55"/>
+    <rect x="184" y="132" width="144" height="244" rx="6" fill="#f3ead8"/>
+    <rect x="198" y="146" width="116" height="230" fill="#f9d98a"/>
+    <path d="M198 146 L262 170 L262 400 L198 376Z" fill="#b4541a"/>
+    <path d="M198 146 L262 170 L262 400 L198 376Z" fill="none" stroke="#7d3a12" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="250" cy="286" r="7" fill="#f6e7c1"/>
+  </g>
+  <circle cx="256" cy="256" r="236" fill="none" stroke="#17304f" stroke-width="6"/>
+</svg>

@@ -27,11 +27,11 @@ def page(slug, title, desc, body, cta=True, noindex=False, ld=None):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{canon}"><link rel="stylesheet" href="/assets/style.css">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">{"<meta name=robots content=noindex>" if noindex else ""}
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/icon-32.png"><link rel="apple-touch-icon" href="/assets/img/icon-180.png">{"<meta name=robots content=noindex>" if noindex else ""}
 {("<script type=application/ld+json>"+json.dumps(ld)+"</script>") if ld else ""}<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:image" content="{SITE}/assets/img/social-card.png"><meta property="og:site_name" content="Exit Advocates"><meta name="twitter:card" content="summary_large_image"><meta property="og:url" content="{canon}">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap head"><a class="brand" href="/">Exit <span>Advocates</span></a><nav aria-label="Main">{nav}</nav></div></header>
+<header><div class="wrap head"><a class="brand" href="/"><img src="/assets/img/logo-mark.svg" width="40" height="40" alt=""><em>Exit <span>Advocates</span></em></a><nav aria-label="Main">{nav}</nav></div></header>
 <main id="main">{body}</main>
 {band}
 <footer><div class="wrap">
