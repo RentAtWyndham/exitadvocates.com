@@ -20,6 +20,7 @@ ok('ramp never exceeds a small cap', ctx.capForDay(3, 120) === 120);
 const settings = { SITE: 'https://www.exitadvocates.com', POSTAL_ADDRESS: '1 Main St, Town, CA 90000' };
 const b1 = ctx.renderBody({ first: 'Ann', last: 'ADAMS' }, settings, 'https://x/exec?u=T');
 ok('greeting', b1.startsWith('Dear Adams family,'));
+ok('founders paragraph', b1.includes('Founders role at ResortShare or Optimal Owner Care, 10 to 16 years ago'));
 ok('opening line', b1.includes('We have spoken in the past, though it may have been many years ago. I hope you are well.') && b1.includes('expert advocate for owners'));
 ok('story link', b1.includes('https://www.exitadvocates.com/tell-your-story'));
 ok('testimonial link', b1.includes('https://www.exitadvocates.com/testimonial'));
