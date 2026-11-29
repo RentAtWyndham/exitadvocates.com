@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.6 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.7 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -32,6 +32,7 @@ var SIG = { title: "CEO and Owner", phone: "(510) 426-6367", email: "john@exitad
 var BODY = [
   "{{greeting}}", "",
   "We have spoken in the past, though it may have been many years ago. I hope you are well.", "",
+  "You may remember me from my Founders role at ResortShare or Optimal Owner Care, 10 to 16 years ago. If you recognize my name, it is likely because I pointed you in the right direction and may have saved you and your family a great deal of heartache, and thousands to tens of thousands of dollars, simply by being honest with you and telling you the truth, often at great personal and legal risk to myself.", "",
   "I am reaching out to let you know that I am still in the business. After more than 15 years, and conversations with thousands of Wyndham owners, I am well known in the timeshare community as an expert advocate for owners. I have heard the same story far too many times. Now I am ready to do what I believe is my life's mission: to bring justice to the owners who have been systematically lied to and duped by Wyndham.", "",
   "Too many people have lost their life savings, their retirements, their inheritances, and even worse. It has gone on for decades, and it is still going on. I want it to stop.", "",
   "I cannot do this without you.", "",
