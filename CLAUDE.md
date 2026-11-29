@@ -27,3 +27,17 @@ Public-record entries are summaries of sources read in full, with the company's 
 
 ## Privacy
 Case IDs on boards and in commits, never an owner's name or contact details. The ntfy topic name is a secret: never in this repo.
+
+## Paths added after launch
+- Petition: `/petition` posts to the same intake with path `Petition` (name, email, state, permission). No alert or case folder per
+  signature; `?count=petition` on the web app returns the total; the page shows it from 25 up; the daily check reports it.
+- Owner outreach: `backend/Mailer.gs`, installed in the private Sheet "EA Mailer" under the Exit Advocates Workspace mailbox. HTML letter
+  with both logos, greeting "Dear <Last name> family,", links to both sites. Ramp 50/100/200/400 then DAILY_CAP. Settings tab holds MODE
+  (DRYRUN / LIVE / PAUSED), DAILY_CAP, POSTAL_ADDRESS, WEBAPP_URL. Only John sets LIVE and runs `installTriggers`.
+  Someone upset or asking to stop: add the address to the Suppress tab with the reason (and a call-back date if John will phone them).
+  An unsubscribe is permanent for email.
+- John's decision 2026-11-28: Exit Advocates and the rental business are one funnel. The outreach letter and its signature may link to the
+  rental site; the site's own pages still follow the copy rules above.
+- Logo: `assets/img/logo-mark.svg` (source), PNGs rendered from it; `assets/favicon.svg`.
+- Run `node backend/code_test.js` and `node backend/mailer_test.js` before pushing a backend change. A changed script is live only after
+  John's browser agent pastes it (GitHub's raw link can lag a push by about 5 minutes - have the agent check the version line).
