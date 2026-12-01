@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.9 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.10 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -116,7 +116,7 @@ function bouncedAddresses(text) {
 function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
 // List-check results (tab "Verify": email | result, from MillionVerifier). Pure: which List rows to change.
 // invalid / disposable: unsent rows become "Invalid", sent rows become "Bounced"; both are suppressed.
-// catch_all / unknown: only a note, so John can decide whether to send to them.
+// catch_all / unknown: unsent rows become "Hold" (skipped by the sender; clear the status to release). On 12/1, 50% of catch_all and 25% of unknown hard-bounced.
 var VERIFY_BAD = { invalid: true, disposable: true }, VERIFY_RISKY = { catch_all: true, unknown: true };
 function verifyPlan(rows, results) {
   var out = { bad: [], risky: [] };
@@ -139,10 +139,10 @@ function applyVerify() {
     cells[k.i] = [k.status, cells[k.i][1] || now, "verify: " + k.why];
     var e = normEmail(rows[k.i].email); if (!sup[e]) { sup[e] = true; add.push([e, "invalid (list check)", now]); }
   });
-  plan.risky.forEach(function (k) { cells[k.i][2] = "verify: " + k.why; });
+  plan.risky.forEach(function (k) { cells[k.i] = ["Hold", cells[k.i][1], "verify: " + k.why]; });
   if (cells.length) sh.getRange(2, 4, cells.length, 3).setValues(cells);
   if (add.length) { var st = tab_("Suppress", ["email", "reason", "date"]); st.getRange(st.getLastRow() + 1, 1, add.length, 3).setValues(add); }
-  log_("verify", plan.bad.length + " invalid or disposable marked and suppressed; " + plan.risky.length + " catch-all or unknown noted");
+  log_("verify", plan.bad.length + " invalid or disposable marked and suppressed; " + plan.risky.length + " catch-all or unknown put on Hold");
 }
 function tab_(name, header) { var s = ss_().getSheetByName(name) || ss_().insertSheet(name); if (s.getLastRow() === 0) { s.appendRow(header); s.setFrozenRows(1); } return s; }
 function log_(event, detail) { tab_("Log", ["time", "event", "detail"]).appendRow([new Date(), event, String(detail || "")]); }
