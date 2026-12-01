@@ -22,6 +22,12 @@ const b1 = ctx.renderBody({ first: 'Ann', last: 'ADAMS' }, settings, 'https://x/
 ok('greeting', b1.startsWith('Dear Adams family,'));
 ok('founders paragraph', b1.includes('Founders role at ResortShare or Optimal Owner Care, 10 to 16 years ago'));
 ok('mission and Wyndham paragraph', b1.includes('now ready to fulfill what I believe is my life') && b1.includes('Too many Wyndham owners have told me they lost') && b1.includes('promises made in the sales room that never appeared in the contract'));
+{ const vp = ctx.verifyPlan([{email:'A@x.com',status:''},{email:'b@x.com',status:'Sent'},{email:'c@x.com',status:''},{email:'d@x.com',status:''},{email:'e@x.com',status:'Skipped'},{email:'f@x.com',status:''}], {'a@x.com':'invalid','b@x.com':'invalid','c@x.com':'catch_all','d@x.com':'ok','e@x.com':'invalid','f@x.com':'Disposable'});
+  ok('verify: unsent invalid -> Invalid', vp.bad.some(k=>k.i===0&&k.status==='Invalid'));
+  ok('verify: sent invalid -> Bounced', vp.bad.some(k=>k.i===1&&k.status==='Bounced'));
+  ok('verify: disposable any case', vp.bad.some(k=>k.i===5));
+  ok('verify: ok and skipped untouched', vp.bad.length===3 && !vp.bad.some(k=>k.i===3||k.i===4));
+  ok('verify: catch_all noted only', vp.risky.length===1 && vp.risky[0].i===2); }
 ok('opening line', b1.includes('We have spoken in the past, though it may have been many years ago. I hope you are well.') && b1.includes('expert advocate for owners'));
 ok('story link', b1.includes('https://www.exitadvocates.com/tell-your-story'));
 ok('testimonial link', b1.includes('https://www.exitadvocates.com/testimonial'));
