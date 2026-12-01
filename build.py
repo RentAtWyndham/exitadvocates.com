@@ -54,7 +54,7 @@ page("index", "Exit Advocates - Timeshare owner complaints, stories and the publ
 <p class="note">No charge to tell us your story. No pressure. No promises we cannot keep.</p>
 </div><img class="hero-img" src="/assets/img/couple-swing.jpg" width="1000" height="678" alt="An older couple smiling at each other beside a garden swing"></div></section>
 
-<section class="alt" id="start"><div class="wrap">
+<section class="alt"><div class="wrap">
 <h2>Three ways to help. Pick one.</h2>
 <div class="cards">
 <div class="card"><h3>I bought a timeshare</h3>
@@ -64,7 +64,7 @@ page("index", "Exit Advocates - Timeshare owner complaints, stories and the publ
 <p>Tell us how the presentation is run and what you saw. You may give your name or leave it out.</p>
 <p><a class="btn" href="/insider-report">Make an insider report</a></p></div>
 <div class="card"><h3>I want to add my name</h3>
-<p>Sign the petition asking attorneys general, federal agencies and Congress to investigate how timeshares are sold. One minute.</p>
+<p>Sign the petition asking state attorneys general, federal agencies and Congress to investigate how timeshares are sold. It takes one minute.</p>
 <p><a class="btn" href="/petition">Sign the petition</a></p></div>
 </div>
 <p class="note">Not sure which fits? See <a href="/whistleblowers-and-complaints">Whistle Blowers and Complaints</a> or <a href="/how-it-works">how it works</a>.</p>
@@ -108,7 +108,7 @@ page("index", "Exit Advocates - Timeshare owner complaints, stories and the publ
 <p>Owners who wish to can have their own story page, in their own words, to share with family, friends and anyone who will listen. Nothing is published until you have read it and agreed to it in writing. <a href="/stories">Read the stories</a>.</p>
 <h2>Why your story matters beyond your own contract</h2>
 <p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
-<p><a class="btn" href="/tell-your-story">Tell my story</a> <a class="btn ghost" href="/public-record">See the public record</a> <a class="btn ghost" href="/wyndham-timeshare-complaints">How to file a complaint</a></p>
+<p><a class="btn" href="/public-record">See the public record</a> <a class="btn ghost" href="/wyndham-timeshare-complaints">How to file a complaint</a></p>
 </div></section>''', ld={"@context":"https://schema.org","@type":"Organization","name":"Exit Advocates","url":SITE,"description":"An advocacy group that gathers timeshare owners' first-hand accounts of how their timeshares were sold.","founder":{"@type":"Person","name":"John Ellis"},"email":"exitadvocates@gmail.com","telephone":"+1-510-426-6367","address":{"@type":"PostalAddress","addressLocality":"Costa Mesa","addressRegion":"CA","addressCountry":"US"},"areaServed":"US"})
 
 # ---------------------------------------------------------------- How it works
