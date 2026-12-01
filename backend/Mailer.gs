@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.8 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.9 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -114,6 +114,36 @@ function bouncedAddresses(text) {
 
 // ---------- sheet plumbing ----------
 function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+// List-check results (tab "Verify": email | result, from MillionVerifier). Pure: which List rows to change.
+// invalid / disposable: unsent rows become "Invalid", sent rows become "Bounced"; both are suppressed.
+// catch_all / unknown: only a note, so John can decide whether to send to them.
+var VERIFY_BAD = { invalid: true, disposable: true }, VERIFY_RISKY = { catch_all: true, unknown: true };
+function verifyPlan(rows, results) {
+  var out = { bad: [], risky: [] };
+  rows.forEach(function (r, i) {
+    var res = String(results[normEmail(r.email)] || "").trim().toLowerCase().replace(/[ -]/g, "_");
+    if (VERIFY_BAD[res] && (!r.status || r.status === "Sent")) out.bad.push({ i: i, status: r.status ? "Bounced" : "Invalid", why: res });
+    else if (VERIFY_RISKY[res] && !r.status) out.risky.push({ i: i, why: res });
+  });
+  return out;
+}
+// Run once from the editor after the Verify tab is filled. Safe to run again.
+function applyVerify() {
+  var vt = ss_().getSheetByName("Verify"); if (!vt) throw new Error("No Verify tab");
+  var vv = vt.getDataRange().getValues(), results = {};
+  for (var j = 1; j < vv.length; j++) results[normEmail(vv[j][0])] = vv[j][1];
+  var sh = tab_("List", []), v = sh.getDataRange().getValues(), rows = [], cells = [];
+  for (var i = 1; i < v.length; i++) { rows.push({ email: v[i][0], status: v[i][3] }); cells.push([v[i][3], v[i][4], v[i][5]]); }
+  var plan = verifyPlan(rows, results), now = new Date(), sup = suppressed_(), add = [];
+  plan.bad.forEach(function (k) {
+    cells[k.i] = [k.status, cells[k.i][1] || now, "verify: " + k.why];
+    var e = normEmail(rows[k.i].email); if (!sup[e]) { sup[e] = true; add.push([e, "invalid (list check)", now]); }
+  });
+  plan.risky.forEach(function (k) { cells[k.i][2] = "verify: " + k.why; });
+  if (cells.length) sh.getRange(2, 4, cells.length, 3).setValues(cells);
+  if (add.length) { var st = tab_("Suppress", ["email", "reason", "date"]); st.getRange(st.getLastRow() + 1, 1, add.length, 3).setValues(add); }
+  log_("verify", plan.bad.length + " invalid or disposable marked and suppressed; " + plan.risky.length + " catch-all or unknown noted");
+}
 function tab_(name, header) { var s = ss_().getSheetByName(name) || ss_().insertSheet(name); if (s.getLastRow() === 0) { s.appendRow(header); s.setFrozenRows(1); } return s; }
 function log_(event, detail) { tab_("Log", ["time", "event", "detail"]).appendRow([new Date(), event, String(detail || "")]); }
 function settings_() { var v = tab_("Settings", ["key", "value"]).getDataRange().getValues(), o = {}; for (var i = 1; i < v.length; i++) o[String(v[i][0]).trim()] = v[i][1]; return o; }
