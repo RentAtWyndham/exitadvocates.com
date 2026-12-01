@@ -50,9 +50,25 @@ page("index", "Exit Advocates - Timeshare owner complaints, stories and the publ
 '''<section class="hero"><div class="wrap hero-grid"><div>
 <h1>Were you told something that was not true when you bought your timeshare?</h1>
 <p class="lead">You are not alone, and you are not foolish. We help owners who were misled put what happened into a clear, factual complaint, in their own words, addressed to the people at the top of the company.</p>
-<p><a class="btn" href="/whistleblowers-and-complaints">Whistle Blowers and Complaints</a> <a class="btn ghost" href="/how-it-works">How it works</a></p>
+<p><a class="btn" href="/tell-your-story">Tell my story</a> <a class="btn ghost" href="/insider-report">I work in timeshare sales</a> <a class="btn ghost" href="/petition">Sign the petition</a></p>
 <p class="note">No charge to tell us your story. No pressure. No promises we cannot keep.</p>
 </div><img class="hero-img" src="/assets/img/couple-swing.jpg" width="1000" height="678" alt="An older couple smiling at each other beside a garden swing"></div></section>
+
+<section class="alt"><div class="wrap">
+<h2>Three ways to help. Pick one.</h2>
+<div class="cards">
+<div class="card"><h3>I bought a timeshare</h3>
+<p>Tell us what you were told and what happened afterward, in your own words. About ten minutes, no charge.</p>
+<p><a class="btn" href="/tell-your-story">Tell my story</a></p></div>
+<div class="card"><h3>I work, or used to work, in timeshare sales</h3>
+<p>Tell us how the presentation is run and what you saw. You may give your name or leave it out.</p>
+<p><a class="btn" href="/insider-report">Make an insider report</a></p></div>
+<div class="card"><h3>I want to add my name</h3>
+<p>Sign the petition asking state attorneys general, federal agencies and Congress to investigate how timeshares are sold. It takes one minute.</p>
+<p><a class="btn" href="/petition">Sign the petition</a></p></div>
+</div>
+<p class="note">Not sure which fits? See <a href="/whistleblowers-and-complaints">Whistle Blowers and Complaints</a> or <a href="/how-it-works">how it works</a>.</p>
+</div></section>
 
 <section><div class="wrap">
 <h2>Who we help</h2>
@@ -92,7 +108,7 @@ page("index", "Exit Advocates - Timeshare owner complaints, stories and the publ
 <p>Owners who wish to can have their own story page, in their own words, to share with family, friends and anyone who will listen. Nothing is published until you have read it and agreed to it in writing. <a href="/stories">Read the stories</a>.</p>
 <h2>Why your story matters beyond your own contract</h2>
 <p>One complaint can be ignored. Hundreds of careful, dated, first-hand accounts are much harder to ignore. If you choose to allow it, your account can be shared with state and federal consumer protection agencies and with lawmakers working to protect buyers, especially older buyers. You decide, separately and in writing, what may be shared. You can say no and we will still listen.</p>
-<p><a class="btn" href="/petition">Sign the petition</a> <a class="btn ghost" href="/public-record">See the public record</a> <a class="btn ghost" href="/wyndham-timeshare-complaints">How to file a complaint</a></p>
+<p><a class="btn" href="/public-record">See the public record</a> <a class="btn ghost" href="/wyndham-timeshare-complaints">How to file a complaint</a></p>
 </div></section>''', ld={"@context":"https://schema.org","@type":"Organization","name":"Exit Advocates","url":SITE,"description":"An advocacy group that gathers timeshare owners' first-hand accounts of how their timeshares were sold.","founder":{"@type":"Person","name":"John Ellis"},"email":"exitadvocates@gmail.com","telephone":"+1-510-426-6367","address":{"@type":"PostalAddress","addressLocality":"Costa Mesa","addressRegion":"CA","addressCountry":"US"},"areaServed":"US"})
 
 # ---------------------------------------------------------------- How it works
@@ -553,7 +569,7 @@ page("petition", "Petition: investigate how timeshares are sold - Exit Advocates
 <ol>
 <li>Investigate the sales practices used to sell timeshare interests, including those of Wyndham, with particular attention to sales made to buyers aged 65 and older.</li>
 <li>Require that every timeshare sales presentation be recorded, and that the buyer be given a copy.</li>
-<li>Require that every promise made in the sales room be written into the contract.</li>
+<li>Require that every promise or oral representation made in the sales room be written into the contract.</li>
 <li>Lengthen the period in which a buyer may cancel, and require that it be explained aloud, in plain language, at signing.</li>
 <li>Require a fair, published way for an owner to give a timeshare back.</li>
 </ol>

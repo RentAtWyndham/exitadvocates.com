@@ -21,6 +21,7 @@ const settings = { SITE: 'https://www.exitadvocates.com', POSTAL_ADDRESS: '1 Mai
 const b1 = ctx.renderBody({ first: 'Ann', last: 'ADAMS' }, settings, 'https://x/exec?u=T');
 ok('greeting', b1.startsWith('Dear Adams family,'));
 ok('founders paragraph', b1.includes('Founders role at ResortShare or Optimal Owner Care, 10 to 16 years ago'));
+ok('mission and Wyndham paragraph', b1.includes('now ready to fulfill what I believe is my life') && b1.includes('Too many Wyndham owners have told me they lost') && b1.includes('promises made in the sales room that never appeared in the contract'));
 ok('opening line', b1.includes('We have spoken in the past, though it may have been many years ago. I hope you are well.') && b1.includes('expert advocate for owners'));
 ok('story link', b1.includes('https://www.exitadvocates.com/tell-your-story'));
 ok('testimonial link', b1.includes('https://www.exitadvocates.com/testimonial'));
