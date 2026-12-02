@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.11 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.12 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -24,7 +24,7 @@
 var RAMP = [50, 100, 200, 400, 700];
 var BOUNCE_PAUSE = 0.08;
 var DEFAULTS = [["MODE", "DRYRUN"], ["DAILY_CAP", 1000], ["FROM_NAME", "John Ellis"], ["SUBJECT", "After 15 years, I need your help"],
-  ["POSTAL_ADDRESS", ""], ["SITE", "https://www.exitadvocates.com"], ["WEBAPP_URL", ""]];
+  ["POSTAL_ADDRESS", ""], ["SITE", "https://www.exitadvocates.com"], ["WEBAPP_URL", ""], ["CLIENT_SOURCES", ""]];
 
 // What appears under John's name in every email.
 var SIG = { title: "CEO and Owner", phone: "(510) 426-6367", email: "john@exitadvocates.com", city: "Costa Mesa, California" };
@@ -95,7 +95,7 @@ function renderHtml(row, settings, unsubUrl) {
     '<br>To stop receiving email from me, <a href="' + unsubUrl + '" style="color:#6b7482">click here to unsubscribe</a>.</p></div></div>';
 }
 // Chooses which rows to send: empty status, valid, not suppressed, not a duplicate; at most `cap`.
-function pickRows(rows, suppressed, cap) {
+function pickRows(rows, suppressed, cap, clients) {
   var seen = {}, picked = [], skipped = [];
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i], e = normEmail(r.email);
@@ -103,11 +103,88 @@ function pickRows(rows, suppressed, cap) {
     if (!e) continue;
     if (!validEmail(e)) { skipped.push({ i: i, why: "Invalid address" }); continue; }
     if (suppressed[e]) { skipped.push({ i: i, why: "Suppressed" }); continue; }
+    var cm = clientMatch(r, clients); if (cm) { skipped.push({ i: i, why: cm }); continue; }
     if (seen[e]) { skipped.push({ i: i, why: "Duplicate" }); continue; }
     seen[e] = true;
     if (picked.length < cap) picked.push(i);
   }
   return { picked: picked, skipped: skipped };
+}
+// ---- Existing clients are never emailed (John 2026-12-02) ----
+// Tab "Clients": email | first | last | source. refreshClients() rebuilds it from Settings CLIENT_SOURCES
+// ("sheetId:Tab A|Tab B; sheetId2:*" - * means every tab except lead tabs); rows with source "manual" are kept.
+// A List row is a client when its email, or its first name (first word) plus last name, matches a Clients row.
+// Short forms such as "Nancy F" are ignored: too broad to match safely.
+function nameKey(first, last) {
+  var f = String(first || "").trim().toLowerCase().split(/\s+/)[0] || "", l = String(last || "").trim().toLowerCase();
+  return f && l && l.length > 1 ? f + " " + l : "";
+}
+function splitName(full) {
+  var w = String(full || "").replace(/\(.*?\)/g, " ").replace(/[^A-Za-z' -]/g, " ").trim().split(/\s+/).filter(String);
+  return w.length >= 2 ? { first: w[0], last: w[w.length - 1] } : null;
+}
+function clientIndex(rows) {
+  var ix = { emails: {}, names: {} };
+  rows.forEach(function (r) {
+    var e = normEmail(r.email); if (e && validEmail(e)) ix.emails[e] = r.source || "client";
+    var k = nameKey(r.first, r.last); if (k) ix.names[k] = r.source || "client";
+  });
+  return ix;
+}
+function clientMatch(row, ix) {
+  if (!ix) return "";
+  var e = normEmail(row.email); if (e && ix.emails[e]) return ix.emails[e];
+  var k = nameKey(row.first, row.last); return k && ix.names[k] ? ix.names[k] : "";
+}
+// Which columns of a tab hold client emails and names, from its header row.
+function clientColumns(header) {
+  var h = header.map(function (x) { return String(x).trim().toLowerCase(); }), out = { emails: [], full: [], pairs: [] };
+  h.forEach(function (x, i) {
+    if (/e-?mail/.test(x)) out.emails.push(i);
+    else if (/\bfirst\b/.test(x) && !/night|date|stay|time/.test(x)) { var j = h.findIndex(function (y, k) { return k > i && k <= i + 2 && /last/.test(y); }); if (j > 0) out.pairs.push([i, j]); }
+    else if (!/last|first|user|file|resort|room|unit|tab/.test(x) && (/name/.test(x) || x === "owner" || x === "renter" || x === "payer" || x === "guest")) out.full.push(i);
+  });
+  return out;
+}
+function clientsFromValues(v, source) {
+  var c = clientColumns(v[0] || []), out = [];
+  for (var r = 1; r < v.length; r++) {
+    c.emails.forEach(function (i) { var e = normEmail(v[r][i]); if (validEmail(e)) out.push({ email: e, first: "", last: "", source: source }); });
+    c.pairs.forEach(function (p) { if (nameKey(v[r][p[0]], v[r][p[1]])) out.push({ email: "", first: v[r][p[0]], last: v[r][p[1]], source: source }); });
+    c.full.forEach(function (i) { var n = splitName(v[r][i]); if (n) out.push({ email: "", first: n.first, last: n.last, source: source }); });
+  }
+  return out;
+}
+function parseClientSources(text) {
+  return String(text || "").split(";").map(function (x) { return x.trim(); }).filter(String).map(function (x) {
+    var k = x.indexOf(":"); return { id: (k < 0 ? x : x.slice(0, k)).trim(), tabs: k < 0 ? ["*"] : x.slice(k + 1).split("|").map(function (t) { return t.trim(); }) };
+  });
+}
+function refreshClients() {
+  var srcs = parseClientSources(settings_().CLIENT_SOURCES), rows = [], notes = [];
+  srcs.forEach(function (s) {
+    try {
+      var book = SpreadsheetApp.openById(s.id);
+      book.getSheets().forEach(function (sh) {
+        var name = sh.getName(), all = s.tabs.indexOf("*") >= 0;
+        if (all ? /inquir|lead/i.test(name) : s.tabs.indexOf(name) < 0) return;
+        var got = clientsFromValues(sh.getDataRange().getValues(), book.getName() + " / " + name); rows = rows.concat(got);
+        notes.push(name + " " + got.length);
+      });
+    } catch (err) { notes.push("NO ACCESS to one source (share it with this account as Viewer)"); }
+  });
+  var t = tab_("Clients", ["email", "first", "last", "source"]), v = t.getDataRange().getValues(), keep = [];
+  for (var i = 1; i < v.length; i++) if (String(v[i][3]).trim().toLowerCase() === "manual") keep.push(v[i].slice(0, 4));
+  var all = keep.concat(rows.map(function (r) { return [r.email, r.first, r.last, r.source]; }));
+  if (t.getLastRow() > 1) t.getRange(2, 1, t.getLastRow() - 1, 4).clearContent();
+  if (all.length) t.getRange(2, 1, all.length, 4).setValues(all);
+  log_("clients", all.length + " client rows (" + keep.length + " manual); " + notes.join(", ")); return all.length;
+}
+function clients_() {
+  var t = ss_().getSheetByName("Clients"); if (!t) return null;
+  var v = t.getDataRange().getValues(), rows = [];
+  for (var i = 1; i < v.length; i++) rows.push({ email: v[i][0], first: v[i][1], last: v[i][2], source: "existing client: " + String(v[i][3] || "client") });
+  return clientIndex(rows);
 }
 function bouncedAddresses(text) {
   var out = {}, re = /(?:wasn't delivered to|couldn't be delivered to|Final-Recipient:\s*rfc822;|could not be delivered to|Address not found[\s\S]{0,80}?to)\s*<?([^\s<>;]+@[^\s<>;]+\.[A-Za-z]{2,})>?/gi, m;
@@ -196,7 +273,7 @@ function sendBatch() {
     var cap = Math.min(capForDay(dayIndex, Number(s.DAILY_CAP) || 0) - sentToday, 60, Math.max(0, MailApp.getRemainingDailyQuota() - 20));
     var sh = tab_("List", []), v = sh.getDataRange().getValues(), rows = [];
     for (var i = 1; i < v.length; i++) rows.push({ email: v[i][0], first: v[i][1], last: v[i][2], status: v[i][3] });
-    var pick = pickRows(rows, suppressed_(), Math.max(0, cap));
+    var pick = pickRows(rows, suppressed_(), Math.max(0, cap), clients_());
     pick.skipped.forEach(function (k) { sh.getRange(k.i + 2, 4, 1, 3).setValues([["Skipped", new Date(), k.why]]); });
     if (cap <= 0 || !pick.picked.length) { log_("idle", "cap left " + cap + ", rows waiting " + pick.picked.length); return; }
     var n = 0;
@@ -222,16 +299,18 @@ function loadFromMaster() {
   if (ie < 0 || il < 0) throw new Error("Master needs columns named email and last_name.");
   var list = tab_("List", ["email", "first_name", "last_name", "status", "sent_at", "note"]), have = {}, cur = list.getDataRange().getValues();
   for (var i = 1; i < cur.length; i++) have[normEmail(cur[i][0])] = true;
-  var add = [], bad = 0, dup = 0;
+  var add = [], bad = 0, dup = 0, cli = 0, cix = clients_();
+  if (!cix) throw new Error('No "Clients" tab. Run refreshClients first, so no existing client is loaded.');
   for (var r = 1; r < v.length; r++) {
     var e = normEmail(v[r][ie]); if (!e) continue;
     if (!validEmail(e)) { bad++; continue; }
     if (have[e]) { dup++; continue; }
+    if (clientMatch({ email: e, first: ifn < 0 ? "" : v[r][ifn], last: v[r][il] }, cix)) { cli++; continue; }
     have[e] = true; add.push([e, ifn < 0 ? "" : String(v[r][ifn]).trim(), String(v[r][il]).trim()]);
   }
   if (add.length) list.getRange(list.getLastRow() + 1, 1, add.length, 3).setValues(add);
   ss.deleteSheet(m);
-  var line = add.length + " added, " + dup + " duplicates skipped, " + bad + " bad addresses skipped; Master tab deleted";
+  var line = add.length + " added, " + cli + " existing clients left out, " + dup + " duplicates skipped, " + bad + " bad addresses skipped; Master tab deleted";
   log_("loadFromMaster", line); return line;
 }
 

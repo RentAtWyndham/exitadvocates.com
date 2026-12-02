@@ -29,6 +29,19 @@ ok('mission and Wyndham paragraph', b1.includes('now ready to fulfill what I bel
   ok('verify: ok and skipped untouched', vp.bad.length===3 && !vp.bad.some(k=>k.i===3||k.i===4));
   ok('verify: catch_all noted only', vp.risky.length===1 && vp.risky[0].i===2); }
 ok('send window', !ctx.inSendWindow(0) && !ctx.inSendWindow(7) && ctx.inSendWindow(8) && ctx.inSendWindow(16) && !ctx.inSendWindow(17));
+{ const ix = ctx.clientIndex([{email:'Client@x.com',source:'a'},{first:'Mary Ann',last:'Jones',source:'b'},{first:'Nancy',last:'F',source:'c'}]);
+  ok('client by email', ctx.clientMatch({email:' client@X.com '}, ix) === 'a');
+  ok('client by first word + last', ctx.clientMatch({email:'z@y.com',first:'mary',last:'JONES'}, ix) === 'b');
+  ok('short form ignored', ctx.clientMatch({email:'q@y.com',first:'Nancy',last:'Fisher'}, ix) === '' && ctx.clientMatch({email:'q@y.com',first:'Nancy',last:'F'}, ix) === '');
+  ok('no index = no match', ctx.clientMatch({email:'client@x.com'}, null) === '');
+  ok('splitName', JSON.stringify(ctx.splitName('(keith) Keith Lawrence')) === JSON.stringify({first:'Keith',last:'Lawrence'}) && ctx.splitName('Nicole') === null);
+  const c = ctx.clientColumns(['Owner','Renter Name','Renter Email','Guest First','Guest Last','Resort','Check-In']);
+  ok('columns found', c.emails.join()==='2' && c.full.join()==='0,1' && c.pairs.length===1 && c.pairs[0].join()==='3,4');
+  const got = ctx.clientsFromValues([['Renter Name','Email'],['Bob Smith','b@s.com'],['','']], 's');
+  ok('clientsFromValues', got.length===2);
+  ok('parse sources', JSON.stringify(ctx.parseClientSources('abc:Excluded - review|Do Not Contact; def')) === JSON.stringify([{id:'abc',tabs:['Excluded - review','Do Not Contact']},{id:'def',tabs:['*']}]));
+  const pk = ctx.pickRows([{email:'client@x.com',status:''},{email:'ok@x.com',status:''}], {}, 5, ix);
+  ok('pickRows skips client', pk.picked.join()==='1' && pk.skipped[0].why==='a'); }
 ok('opening line', b1.includes('We have spoken in the past, though it may have been many years ago. I hope you are well.') && b1.includes('expert advocate for owners'));
 ok('story link', b1.includes('https://www.exitadvocates.com/tell-your-story'));
 ok('testimonial link', b1.includes('https://www.exitadvocates.com/testimonial'));
