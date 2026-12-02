@@ -28,6 +28,7 @@ ok('mission and Wyndham paragraph', b1.includes('now ready to fulfill what I bel
   ok('verify: disposable any case', vp.bad.some(k=>k.i===5));
   ok('verify: ok and skipped untouched', vp.bad.length===3 && !vp.bad.some(k=>k.i===3||k.i===4));
   ok('verify: catch_all noted only', vp.risky.length===1 && vp.risky[0].i===2); }
+ok('send window', !ctx.inSendWindow(0) && !ctx.inSendWindow(7) && ctx.inSendWindow(8) && ctx.inSendWindow(16) && !ctx.inSendWindow(17));
 ok('opening line', b1.includes('We have spoken in the past, though it may have been many years ago. I hope you are well.') && b1.includes('expert advocate for owners'));
 ok('story link', b1.includes('https://www.exitadvocates.com/tell-your-story'));
 ok('testimonial link', b1.includes('https://www.exitadvocates.com/testimonial'));

@@ -1,5 +1,5 @@
 /**
- * EA Mailer v1.10 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
+ * EA Mailer v1.11 - Apps Script bound to the private Google Sheet "EA Mailer". Line: EA.
  * Sends John's outreach email to the people on the "List" tab, a capped number per day, with an
  * unsubscribe link, a suppression list, bounce handling and an automatic pause.
  *
@@ -54,6 +54,9 @@ var BODY = [
 
 // ---------- pure helpers (covered by backend/mailer_test.js) ----------
 function validEmail(e) { return /^[^\s@,;<>]+@[^\s@,;<>]+\.[A-Za-z]{2,}$/.test(String(e || "").trim()); }
+// Owners get the letter in daytime: sends only from 8 AM to 5 PM Pacific (11 AM to 8 PM Eastern).
+var SEND_HOURS = [8, 17];
+function inSendWindow(hour) { return hour >= SEND_HOURS[0] && hour < SEND_HOURS[1]; }
 function normEmail(e) { return String(e || "").trim().toLowerCase(); }
 function firstName(n) { n = String(n || "").trim().split(/\s+/)[0] || ""; return /^[A-Za-z][A-Za-z'.-]{0,30}$/.test(n) ? n.charAt(0).toUpperCase() + n.slice(1) : "there"; }
 // "ADAMS" or "adams" -> "Adams"; mixed case such as "McDonald" is left alone. Returns "" when there is no usable name.
@@ -184,6 +187,7 @@ function sendBatch() {
     var why = checkReady_(s); if (why) { log_("stop", why); return; }
     if (mode === "LIVE" && !/@exitadvocates\.com$/i.test(me_())) { log_("stop", "LIVE refused: script runs as " + me_() + ", not an exitadvocates.com account"); return; }
     scanBounces();
+    if (!inSendWindow(Number(Utilities.formatDate(new Date(), "America/Los_Angeles", "H")))) return;
     var props = PropertiesService.getScriptProperties(), tz = "America/Los_Angeles";
     var today = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
     var days = JSON.parse(props.getProperty("LIVE_DAYS") || "[]");
@@ -259,9 +263,15 @@ function installTriggers() {
 function removeTriggers() { ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); }); log_("triggers", "all removed"); }
 
 // Unsubscribe link.
+// Unsubscribe page. The removal runs from the page's own script, so a mail security scanner that only
+// fetches the link does not unsubscribe the owner; a person who opens it is removed with no extra click.
 function doGet(e) {
-  var email = emailFromToken_(e && e.parameter && e.parameter.u), msg;
-  if (email) { suppress_(email, "unsubscribed"); log_("unsubscribe", "one address"); msg = "You have been removed. You will not receive any more email from Exit Advocates."; }
-  else msg = "That link is not valid. Reply to the email with the word STOP and you will be removed.";
-  return HtmlService.createHtmlOutput('<div style="font:18px/1.6 Georgia,serif;max-width:560px;margin:60px auto;padding:0 20px;color:#17233a"><h2 style="font-family:system-ui,sans-serif">Exit Advocates</h2><p>' + msg + "</p></div>").setTitle("Exit Advocates");
+  var u = String((e && e.parameter && e.parameter.u) || ""), ok = !!emailFromToken_(u), body;
+  if (ok) body = '<p id="m">Removing you from the list...</p><p><button id="b" style="font:16px system-ui;padding:10px 18px">Remove me</button></p>' +
+    '<script>function go(){google.script.run.withSuccessHandler(function(r){document.getElementById("m").textContent=r==="ok"?' +
+    '"You have been removed. You will not receive any more email from Exit Advocates.":"That link is not valid. Reply to the email with the word STOP and you will be removed.";' +
+    'document.getElementById("b").style.display="none";}).unsubscribeToken(' + JSON.stringify(u) + ');}document.getElementById("b").onclick=go;go();</script>';
+  else body = "<p>That link is not valid. Reply to the email with the word STOP and you will be removed.</p>";
+  return HtmlService.createHtmlOutput('<div style="font:18px/1.6 Georgia,serif;max-width:560px;margin:60px auto;padding:0 20px;color:#17233a"><h2 style="font-family:system-ui,sans-serif">Exit Advocates</h2>' + body + "</div>").setTitle("Exit Advocates");
 }
+function unsubscribeToken(u) { var email = emailFromToken_(u); if (!email) return "invalid"; suppress_(email, "unsubscribed"); log_("unsubscribe", "one address"); return "ok"; }
