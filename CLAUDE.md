@@ -38,6 +38,9 @@ Case IDs on boards and in commits, never an owner's name or contact details. The
   An unsubscribe is permanent for email.
 - John's decision 2026-11-28: Exit Advocates and the rental business are one funnel. The outreach letter and its signature may link to the
   rental site; the site's own pages still follow the copy rules above.
+- Existing clients are never emailed (John 2026-12-02). The EA Mailer keeps a "Clients" tab, rebuilt by `refreshClients()` from the
+  sheets named in Settings CLIENT_SOURCES (ids live only in the private sheet, never in this public repo). `loadFromMaster` refuses to run
+  without it and leaves clients out; `sendBatch` also skips any client. Run `refreshClients` before every new list load.
 - Logo: `assets/img/logo-mark.svg` (source), PNGs rendered from it; `assets/favicon.svg`.
 - Run `node backend/code_test.js` and `node backend/mailer_test.js` before pushing a backend change. A changed script is live only after
   John's browser agent pastes it (GitHub's raw link can lag a push by about 5 minutes - have the agent check the version line).
