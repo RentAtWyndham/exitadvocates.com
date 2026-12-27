@@ -56,5 +56,38 @@ const hdr = ['Case ID', 'path', 'Status'];
 ok('petition count skips tests and other paths', ctx.countPetition([hdr, ['EA-1', 'Petition', 'Signed'], ['EA-2', 'Petition', 'TEST'], ['EA-3', 'Owner', 'New'], ['EA-4', 'Petition', 'Signed']], hdr) === 2);
 ok('petition count with no path column', ctx.countPetition([['x']], ['x']) === 0);
 
+ok('story boxes keep 40,000', ['what_told', 'documents', 'want'].every((k) => ctx.clean('x'.repeat(45000), ctx.LONG[k]).length === 40000));
+ok('other boxes stay at 5,000', ctx.LONG.contract_says === undefined && ctx.clean('x'.repeat(6000), ctx.LONG.name).length === 5000);
+
+// doPost end to end with stand-in Google services.
+function post(d) {
+  const rows = [ctx.HEADER.slice()], sent = { ack: 0, alert: 0 };
+  const sh = { getLastRow: () => rows.length, getLastColumn: () => rows[0].length, appendRow: (r) => rows.push(r), setFrozenRows() {},
+    getRange: () => ({ getValues: () => [rows[0]], setValues() {}, setValue() {} }) };
+  Object.assign(ctx, {
+    console: { error() {} },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: () => sh, getUrl: () => 'u' }) },
+    Utilities: { formatDate: () => '2026-12-27 10:00' },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'someone@gmail.com' }) },
+    MailApp: { sendEmail() { sent.alert++; } },
+    GmailApp: { getAliases: () => [], sendEmail() { sent.ack++; } },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => null, setProperty() {} }) },
+    CacheService: { getScriptCache: () => ({ remove() {} }) },
+    DriveApp: { createFolder: () => ({ getId: () => '1', createFolder: () => ({ getUrl: () => 'f' }) }) },
+    ContentService: { MimeType: {}, createTextOutput: (s) => ({ setMimeType: () => JSON.parse(s) }) },
+  });
+  const res = ctx.doPost({ postData: { contents: JSON.stringify(d) } });
+  const row = rows[1] || [];
+  return { res, sent, get: (k) => row[rows[0].indexOf(k)] };
+}
+const report = { name: 'A', email: 'a@b.co', what_told: 'y'.repeat(12000), consent_contact: 'Yes' };
+const good = post(report);
+ok('long story saved whole', good.get('what_told').length === 12000 && good.get('Status') === 'New' && good.sent.ack === 1);
+const bot = post(Object.assign({ website: 'http://spam.example' }, report));
+ok('hidden box filled -> saved and marked', bot.res.ok === true && bot.res.case_id === 'EA-0001' && bot.get('Status') === 'CHECK - possible spam');
+ok('hidden box filled -> John told, sender not emailed', bot.sent.alert === 1 && bot.sent.ack === 0);
+ok('spam signature not counted', ctx.countPetition([hdr, ['EA-1', 'Petition', 'CHECK - possible spam']], hdr) === 0);
+
 console.log(fail ? 'FAILED ' + fail : 'ALL ' + pass + ' CHECKS PASSED');
 process.exit(fail ? 1 : 0);

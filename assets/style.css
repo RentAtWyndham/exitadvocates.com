@@ -39,6 +39,8 @@ label.check input{width:24px;height:24px;flex:none;margin-top:3px}
 .hp{position:absolute;left:-9999px}
 #form-msg:not(:empty){background:#fdecea;border:1.5px solid var(--no);color:#6b1d1d;border-radius:8px;padding:12px 16px;margin:0 0 16px;font-family:system-ui,sans-serif}
 .invalid{border-color:var(--no)!important;background:#fff7f6}
+input[type=checkbox].invalid{outline:3px solid var(--no);outline-offset:2px}
+#form-msg:not(:empty){margin-top:8px}
 .legal h2{font-size:1.15rem}
 @media(max-width:640px){.row{grid-template-columns:1fr}.hero{padding:40px 0 28px}section{padding:32px 0}}
 nav a.btn{color:#fff}
@@ -56,6 +58,7 @@ a.card.story{text-decoration:none;color:inherit;display:block}a.card.story:hover
 .cards.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 details.more{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}details.more summary{cursor:pointer;font-family:system-ui,sans-serif;font-weight:700;color:var(--navy);padding:6px 0}
 .card.warn{border-left:4px solid var(--accent);margin-bottom:22px}.card.warn li{margin:.5em 0}
+.card+#intake{margin-top:22px}
 @media(max-width:1100px){nav{font-size:.86rem;gap:4px 14px}}
 .brand{display:inline-flex;align-items:center;gap:10px}.brand img{display:block}
 .brand em{font-style:normal}nav{font-size:.88rem;gap:6px 15px}
