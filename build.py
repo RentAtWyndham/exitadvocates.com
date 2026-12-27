@@ -175,29 +175,53 @@ opts = "".join(f"<option>{s}</option>" for s in STATES)
 page("tell-your-story", "Tell us what happened - Exit Advocates",
  "Tell Exit Advocates what happened when you bought your timeshare. No charge and no obligation.",
 '''<section class="hero slim"><div class="wrap"><h1>Tell us what happened</h1>
-<p class="lead">Take your time. Answer what you can and leave the rest. Only the fields marked * are required.</p></div></section>
+<p class="lead">Tell us in your own words. It takes about ten minutes, there is no charge, and sending it does not make you a client.</p></div></section>
 <section><div class="wrap narrow">
+<div class="card"><h3>Before you start</h3>
+<ul>
+<li><strong>Who reads it:</strong> John Ellis reads it and gets back to you, usually within two business days.</li>
+<li><strong>Where it goes:</strong> into a private record. It is not posted on this site. It is not shared with a regulator, a lawmaker or an attorney unless you tick the box that allows it.</li>
+<li><strong>What you need:</strong> your name, a phone number or an email address, your story, and your OK for us to contact you. Those are marked *. You can leave everything else blank. We do not ask for your Social Security number, bank or card numbers, or passwords.</li>
+<li><strong>If you need to stop:</strong> this page cannot save a half-finished form. Send what you have, and John can go over the rest with you when you talk.</li>
+<li><strong>If you would rather talk:</strong> call John at (510) 426-6367, or <a href="''' + BOOKING_URL + '''" rel="noopener" target="_blank">book a 30-minute phone call</a>. There is no cost.</li>
+<li><strong>If you signed only days ago:</strong> do not wait for us. Timeshare contracts have a short deadline to cancel, usually only a few days. Read that section of your contract today.</li>
+</ul></div>
 <form id="intake" novalidate>
 <input type="hidden" name="path" value="Owner">
 <fieldset><legend>About you</legend>
 <label for="name">Your name *</label><input id="name" name="name" autocomplete="name" required>
 <label for="relationship">Are you the owner?</label>
 <select id="relationship" name="relationship"><option>I am the owner</option><option>I am a family member helping the owner</option><option>I worked in timeshare sales</option><option>I want to help other owners</option><option>Other</option></select>
+<p class="hint">Helping a parent or someone else? Put your own name above, and start your story with the owner's name. Please have their permission first. If you work or worked in timeshare sales, use the <a href="/insider-report">insider report</a> instead. You can leave your name out of that one. If you are here to help other owners, use the story box to tell us how.</p>
 <div class="row"><div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
 <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div></div>
-<p class="hint">Please give us a phone number or an email address, whichever you prefer.</p>
+<p class="hint">We need one of these, a phone number or an email address. You do not have to give both. *</p>
 <div class="row"><div><label for="state">State you live in</label><select id="state" name="state"><option value="">Choose</option>''' + opts + '''</select></div>
-<div><label for="best_time">Best time to call</label><input id="best_time" name="best_time" placeholder="For example, weekday mornings"></div></div>
+<div><label for="best_time">Best time to call, in your local time</label><input id="best_time" name="best_time" placeholder="For example, weekday mornings"></div></div>
 </fieldset>
 
-<fieldset><legend>About the purchase</legend>
+<fieldset><legend>Your story</legend>
+<label for="what_told">What happened? *</label>
+<p class="hint">Start with what you were told that turned out not to be true. Who said it, and what did you sign or pay because of it? Then tell us what has happened since. If the trouble came later, such as a letter from the company or a limit on your account, tell us that too.</p>
+<textarea id="what_told" name="what_told" rows="10" required></textarea>
+<p class="hint">Write it the way you would tell a friend. A few sentences is enough to start. There is room for about 800 words. If you have more, tell us so at the end and John will ask you for the rest.</p>
+<label for="documents">What paperwork do you still have? A short list is fine.</label>
+<textarea id="documents" name="documents" rows="3" placeholder="For example: contract, loan statement, notes from the day, emails"></textarea>
+<p class="hint">Just list it for now. Please do not send documents yet. We will ask for them when we talk.</p>
+<label for="want">What would you like to happen?</label>
+<p class="hint">There is no wrong answer. We cannot promise any result, but it tells us what matters to you.</p>
+<textarea id="want" name="want" rows="3"></textarea>
+</fieldset>
+
+<fieldset><legend>About the purchase (optional)</legend>
+<p class="hint">Leave any box empty. Rough answers are fine. If you bought more than once, start with the purchase that troubles you most and mention the others in your story. We ask the owner's age because we also help older owners who were taken advantage of.</p>
 <div class="row"><div><label for="company">Timeshare company</label><input id="company" name="company"></div>
 <div><label for="location">Where the sale took place</label><input id="location" name="location" placeholder="Resort or city"></div></div>
 <div class="row"><div><label for="purchase_date">When (month and year is fine)</label><input id="purchase_date" name="purchase_date"></div>
 <div><label for="age_at_sale">Owner's age at the time</label><input id="age_at_sale" name="age_at_sale" inputmode="numeric"></div></div>
 <label for="salesperson">Salesperson's name, if you remember</label><input id="salesperson" name="salesperson">
-<div class="row"><div><label for="amount_paid">About how much have you paid?</label><input id="amount_paid" name="amount_paid"></div>
-<div><label for="loan_balance">Loan balance still owed, if any</label><input id="loan_balance" name="loan_balance"></div></div>
+<div class="row"><div><label for="amount_paid">About how much have you paid in all?</label><input id="amount_paid" name="amount_paid"></div>
+<div><label for="loan_balance">About how much do you still owe on a loan, if anything?</label><input id="loan_balance" name="loan_balance"></div></div>
 <label for="maintenance_fee">Yearly maintenance fee</label><input id="maintenance_fee" name="maintenance_fee">
 <details class="more"><summary>More detail, if you have it (optional)</summary>
 <label for="event_type">What kind of meeting was it?</label>
@@ -214,22 +238,11 @@ page("tell-your-story", "Tell us what happened - Exit Advocates",
 </details>
 </fieldset>
 
-<fieldset><legend>What happened</legend>
-<label for="what_told">What were you told that turned out not to be true? *</label>
-<textarea id="what_told" name="what_told" rows="7" required></textarea>
-<p class="hint">Write it the way you would tell a friend. Who said it, and what did you do because of it?</p>
-<label for="documents">What paperwork do you still have?</label>
-<textarea id="documents" name="documents" rows="3" placeholder="For example: contract, loan statement, notes from the day, emails"></textarea>
-<p class="hint">Please do not send documents yet. We will ask for them when we talk.</p>
-<label for="want">What would you like to happen?</label>
-<textarea id="want" name="want" rows="3"></textarea>
-</fieldset>
-
 <fieldset><legend>Your permission</legend>
+<p class="hint">We need the first box ticked before you can send your story. Without it we are not allowed to contact you. The other boxes are your choice. If you are not sure, leave them empty. You can agree later in writing.</p>
 <label class="check"><input type="checkbox" name="consent_contact" required> <span>Yes, Exit Advocates may contact me by phone, email or text about what I have written here. * I can ask you to stop at any time.</span></label>
 <label class="check"><input type="checkbox" name="consent_share"> <span>Optional. Exit Advocates may share my account and documents with government agencies and regulators, such as the FTC, the CFPB, state attorneys general and state timeshare regulators, and with lawmakers.</span></label>
 <label class="check"><input type="checkbox" name="consent_attorney"> <span>Optional. Exit Advocates may share my account and documents with an attorney working on timeshare consumer protection.</span></label>
-<label class="check"><input type="checkbox" name="consent_quote"> <span>Optional. Exit Advocates may quote my account publicly without my name.</span></label>
 <p class="hint">By sending this form you confirm that what you have written is true to the best of your knowledge, and you agree to our <a href="/terms">Terms and Conditions</a> and <a href="/privacy">Privacy Policy</a>. Exit Advocates is not a law firm, and sending this form does not make you a client.</p>
 </fieldset>
 <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -239,6 +252,8 @@ page("tell-your-story", "Tell us what happened - Exit Advocates",
 <div id="thanks" hidden><h2>Thank you. We have your story.</h2>
 <p>Your reference is <strong id="case-id"></strong>. Please keep it.</p>
 <p>What happens next: John will read what you wrote and contact you, usually within two business days, at the phone number or email you gave. There is nothing you need to do until then, and you do not owe anything.</p>
+<p>If you gave an email address, we are sending you a message with this reference. If you do not see it, look in your spam or junk folder.</p>
+<p>This report came to Exit Advocates only. It has not been filed with the company or with a government agency. Filing with an agency is free, and you can do it yourself. See <a href="/wyndham-timeshare-complaints">how to file a complaint</a>.</p>
 <p>If you would rather choose the time yourself, you can book a 30-minute phone call. There is no cost.</p>
 <p><a class="btn" href="https://calendar.app.google/EWQo5jpxF4vAendF6" rel="noopener" target="_blank">Book a call with John</a></p>
 <p><a href="/how-it-works">Read how it works</a></p></div>

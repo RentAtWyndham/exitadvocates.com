@@ -1,5 +1,5 @@
 /**
- * Exit Advocates intake v1.4 - Apps Script web app, bound to the private Google Sheet "EA Intake".
+ * Exit Advocates intake v1.5 - Apps Script web app, bound to the private Google Sheet "EA Intake".
  * Line: EA. Receives the website forms (assets/form.js). Three paths, told apart by the "path" field:
  *   Owner       - owners and people who attended a sales presentation (name and a way to reach them required)
  *   Insider     - current or former sales staff; may be anonymous (no name or contact required)
@@ -16,7 +16,7 @@
  * Gmail "Send mail as" address. Without that, it is NOT sent from a rentatwyndham.com account at all.
  * Deploy: Deploy > Manage deployments > edit > New version (keeps the same /exec URL). Run installDailyCheck() once.
  */
-var VERSION = "1.4";
+var VERSION = "1.5";
 var SITE = "https://www.exitadvocates.com";
 var FIELDS = ["path","name","relationship","phone","email","state","best_time","company","location","event_type","purchase_date",
   "age_at_sale","salesperson","manager","ownership_level","amount_paid","amount_financed","loan_balance","maintenance_fee",
@@ -32,8 +32,12 @@ var TAGS = ["Resale value claim","Rent it to cover the fees claim","Investment o
   "Promise not in the contract"];
 
 // ---------- pure helpers (covered by backend/code_test.js) ----------
-// Text only, capped, and never a formula.
-function clean(v) { v = String(v == null ? "" : v).trim().slice(0, 5000); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+// Text only, capped, and never a formula. The story boxes get a longer cap (a Sheets cell holds 50,000).
+var LONG = { what_told: 40000, documents: 40000, want: 40000 };
+var SPAM_STATUS = "CHECK - possible spam";
+function clean(v, max) { v = String(v == null ? "" : v).trim().slice(0, max || 5000); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+// A filled hidden "website" box is usually a bot, but it can be a real person's autofill, so the report is kept and marked.
+function statusOf(d) { return d.website ? SPAM_STATUS : pathOf(d) === "Petition" ? "Signed" : "New"; }
 function pathOf(d) { var p = clean(d.path) || (clean(d.relationship) === "Testimonial" ? "Testimonial" : "Owner"); return /^insider$/i.test(p) ? "Insider" : /^testimonial$/i.test(p) ? "Testimonial" : /^petition$/i.test(p) ? "Petition" : "Owner"; }
 // Returns "" when the report can be saved, or the reason it cannot.
 function problem(d) {
@@ -72,28 +76,27 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     var d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-    if (d.website) return out({ ok: true, case_id: "EA-0000" });            // honeypot: pretend success, save nothing
     var why = problem(d); if (why) return out({ ok: false, error: "missing required fields" });
     var path = pathOf(d), email = clean(d.email), name = clean(d.name) || (path === "Insider" ? "Anonymous" : "");
     lock.waitLock(20000);
     var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = sheet_(ss), header = header_(sh);
     var id = "EA-" + ("0000" + sh.getLastRow()).slice(-4);                    // row 2 is EA-0001
     var now = new Date(), stamp = Utilities.formatDate(now, "America/Los_Angeles", "yyyy-MM-dd HH:mm");
-    var petition = path === "Petition";
-    var v = { "Case ID": id, "Received (PT)": stamp, "Status": petition ? "Signed" : "New",
+    var petition = path === "Petition", spam = !!d.website;
+    var v = { "Case ID": id, "Received (PT)": stamp, "Status": statusOf(d),
       "Follow-up by": petition ? "" : Utilities.formatDate(new Date(now.getTime() + 24 * 36e5), "America/Los_Angeles", "yyyy-MM-dd HH:mm") };
-    FIELDS.forEach(function (k) { v[k] = clean(d[k]); }); v.path = path; v.name = name;
+    FIELDS.forEach(function (k) { v[k] = clean(d[k], LONG[k]); }); v.path = path; v.name = name;
     sh.appendRow(rowFor(header, v));
     var row = sh.getLastRow();
     lock.releaseLock();
     // The row is saved. Nothing below may fail the request.
     if (petition) step(function () { CacheService.getScriptCache().remove("petition_count"); });
     if (!petition) step(function () { sh.getRange(row, header.indexOf("Case folder") + 1).setValue(caseFolder(id).getUrl()); });
-    var me = Session.getEffectiveUser().getEmail(), label = id + " - " + path + " - " + (clean(d.state) || "state not given");
+    var me = Session.getEffectiveUser().getEmail(), label = id + " - " + path + " - " + (clean(d.state) || "state not given") + (spam ? " - " + SPAM_STATUS : "");
     if (!petition) step(function () { MailApp.sendEmail(me, "EA intake " + label, "A new report was submitted on exitadvocates.com.\n\nCase " + id + " (" + path + ")\nReceived " + stamp + " PT\n\nOpen the sheet: " + ss.getUrl()); });
     if (!petition) step(function () { notify_("Exit Advocates - new report", label); });
     step(function () {
-      if (!email || !/^\S+@\S+\.\S+$/.test(email)) return;
+      if (spam || !email || !/^\S+@\S+\.\S+$/.test(email)) return;       // never email an address a bot may have typed
       var who = ackSender(GmailApp.getAliases(), me); if (!who.send) return;
       var opts = { name: "John Ellis - Exit Advocates" }; if (who.from) { opts.from = who.from; opts.replyTo = who.from; }
       var hello = "Hello" + (name && name !== "Anonymous" ? " " + name.split(" ")[0] : "") + ",\n\n";
@@ -127,7 +130,7 @@ function doGet(e) {
 // Signatures so far (rows on the Petition path that are not tests). Remembered for 5 minutes.
 function countPetition(values, header) {
   var iP = header.indexOf("path"), iS = header.indexOf("Status"), n = 0; if (iP < 0) return 0;
-  for (var i = 1; i < values.length; i++) if (values[i][iP] === "Petition" && values[i][iS] !== "TEST") n++;
+  for (var i = 1; i < values.length; i++) if (values[i][iP] === "Petition" && values[i][iS] !== "TEST" && values[i][iS] !== SPAM_STATUS) n++;
   return n;
 }
 function petitionCount_() {
